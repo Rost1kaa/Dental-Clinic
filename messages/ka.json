@@ -77,7 +77,7 @@
     "team": "ექიმები",
     "pricing": "ფასები",
     "testimonials": "შეფასებები",
-    "faq": "FAQ",
+    "faq": "ხშირი კითხვები",
     "contact": "კონტაქტი",
     "privacy": "კონფიდენციალურობა",
     "terms": "წესები"
@@ -136,23 +136,23 @@
   },
   "about": {
     "title": "CyanSmile Dental Clinic-ის შესახებ",
-    "intro": "????? ??????? ?????????????? ??????????? ???? ?????, ???????? ?? ?????? ????? ?????????????.",
-    "storyTitle": "????? ???????",
-    "storyParagraph1": "CyanSmile ??????? ?????, ??? ????????? ??????????? ?????? ?????? ??????? ??????. ?????? ??????? ????????????, ?????? ?????? ?? ??????? ????????? ??????.",
-    "storyParagraph2": "??????????? ???????????? ???? ???????? ?????????????, ????? ??????????? ???????????? ??????, ??????????? ?? ???????.",
+    "intro": "ჩვენ ვქმნით სტომატოლოგიურ მომსახურებას, რომელიც ყველა პაციენტისთვის ზუსტი, გამჭვირვალე და მშვიდია.",
+    "storyTitle": "ჩვენი მიდგომა",
+    "storyParagraph1": "CyanSmile შეიქმნა ერთი პრინციპით: პაციენტმა მკურნალობის ყველა ეტაპი მკაფიოდ უნდა გაიგოს. თითოეული ვიზიტი იწყება დიაგნოსტიკით, მარტივი ახსნით და თქვენს საჭიროებებზე მორგებული გეგმით.",
+    "storyParagraph2": "პრევენციული შემოწმებიდან რთულ აღდგენით მკურნალობამდე, ჩვენ ფოკუსს ვაკეთებთ გრძელვადიან პირის ღრუს ჯანმრთელობაზე, მკაცრ უსაფრთხოების სტანდარტებსა და სანდო შედეგებზე.",
     "imageAlt": "სუფთა და ნათელი მისაღები და სამკურნალო სივრცე სტომატოლოგიურ კლინიკაში",
     "values": {
       "patientFirst": {
-        "title": "?????? ???????????",
-        "description": "??????? ????? ????????? ????????, ??? ?????????????? ??????? ??????."
+        "title": "გასაგები კომუნიკაცია",
+        "description": "თითოეულ ნაბიჯს მარტივი ენით აგიხსნით, რომ გადაწყვეტილება თავდაჯერებულად მიიღოთ."
       },
       "sterilization": {
-        "title": "?????????? ???????????",
-        "description": "?????????????? ?? ???????? ??????????? ???????? ???????? ????? ?????????????."
+        "title": "სამედიცინო დონის უსაფრთხოება",
+        "description": "სტერილიზაციისა და ჰიგიენის პროტოკოლები ყველა პაციენტისთვის თანმიმდევრულად სრულდება."
       },
       "transparentPricing": {
-        "title": "??????????? ????????",
-        "description": "??????????? ?????????? ???????? ???? ?????????? ??? ?? ??????????? ????????."
+        "title": "გამჭვირვალე დაგეგმვა",
+        "description": "მკურნალობის დაწყებამდე იღებთ რეალისტურ ვადებსა და ხარჯების მოლოდინს."
       }
     }
   },
@@ -492,7 +492,7 @@
   "auth": {
     "loginTitle": "ადმინისტრატორის შესვლა",
     "loginIntro": "პანელზე წვდომა აქვთ მხოლოდ ავტორიზებულ ადმინისტრატორებს.",
-    "emailLabel": "Email",
+    "emailLabel": "ელფოსტა",
     "passwordLabel": "პაროლი",
     "loginButton": "შესვლა",
     "backHome": "მთავარ გვერდზე დაბრუნება",
@@ -501,11 +501,11 @@
     "status": {
       "validation": "გთხოვთ, გადაამოწმოთ მონაცემები და სცადოთ თავიდან.",
       "config": "ადმინისტრატორის ავტორიზაცია ჯერ არ არის კონფიგურირებული.",
-      "invalidCredentials": "Invalid username or password.",
-      "forbidden": "ეს ანგარიში არ არის ადმინისტრატორის allowlist-ში.",
+      "invalidCredentials": "არასწორი მომხმარებლის სახელი ან პაროლი.",
+      "forbidden": "ამ ანგარიშს ადმინისტრატორის წვდომა არ აქვს.",
       "loggedOut": "თქვენ წარმატებით გამოხვედით."
     },
-    "usernameLabel": "Username"
+    "usernameLabel": "მომხმარებლის სახელი"
   },
   "admin": {
     "title": "ადმინისტრატორის პანელი",
@@ -536,32 +536,32 @@
       "preferredDate": "სასურველი თარიღი",
       "message": "შეტყობინება",
       "createdAt": "გამოგზავნის დრო",
-      "services": "Services",
-      "total": "Total"
+      "services": "სერვისები",
+      "total": "ჯამი"
     },
     "doctorCreateTitle": "ექიმის დამატება",
-    "doctorCreateIntro": "Create a new public doctor profile in both Georgian and English.",
+    "doctorCreateIntro": "შექმენით ექიმის საჯარო პროფილი ქართულ და ინგლისურ ენებზე.",
     "doctorCreateButton": "ექიმის შექმნა",
     "doctorListTitle": "არსებული ექიმები",
-    "doctorListIntro": "Update doctor profiles shown on the website in both languages.",
+    "doctorListIntro": "განაახლეთ ვებსაიტზე ნაჩვენები ექიმების პროფილები ორივე ენაზე.",
     "doctorUpdateButton": "განახლება",
     "doctorLoadError": "ექიმების ჩატვირთვა ამ მომენტში ვერ მოხერხდა.",
     "doctorEmpty": "ექიმები ვერ მოიძებნა.",
     "doctorFields": {
-      "nameKa": "Name (KA)",
-      "nameEn": "Name (EN)",
-      "titleKa": "Title (KA)",
-      "titleEn": "Title (EN)",
-      "bioKa": "Bio (KA)",
-      "bioEn": "Bio (EN)",
-      "photoUrl": "Photo URL"
+      "nameKa": "სახელი (KA)",
+      "nameEn": "სახელი (EN)",
+      "titleKa": "პოზიცია (KA)",
+      "titleEn": "პოზიცია (EN)",
+      "bioKa": "ბიოგრაფია (KA)",
+      "bioEn": "ბიოგრაფია (EN)",
+      "photoUrl": "ფოტოს ბმული"
     },
     "doctorStatus": {
       "created": "ექიმი წარმატებით შეიქმნა.",
       "updated": "ექიმის მონაცემები წარმატებით განახლდა.",
       "validation": "გთხოვთ, ფორმის ველები გადაამოწმოთ.",
       "saveError": "ცვლილებების შენახვა ვერ მოხერხდა.",
-      "deleted": "Doctor profile deleted successfully."
+      "deleted": "ექიმის პროფილი წარმატებით წაიშალა."
     },
     "doctorPhoto": {
       "fileLabel": "ექიმის ფოტოს ფაილი",
@@ -571,14 +571,14 @@
       "uploadSuccess": "ფოტო წარმატებით დამუშავდა და აიტვირთა.",
       "previewAlt": "ექიმის ფოტოს პრევიუ"
     },
-    "doctorDeleteButton": "Delete doctor",
+    "doctorDeleteButton": "ექიმის წაშლა",
     "filters": {
-      "searchLabel": "Search (name/phone)",
-      "searchPlaceholder": "e.g. Nino or +995...",
-      "fromLabel": "From date",
-      "toLabel": "To date",
-      "apply": "Apply filters",
-      "clear": "Clear"
+      "searchLabel": "ძიება (სახელი/ტელეფონი)",
+      "searchPlaceholder": "მაგ.: ნინო ან +995...",
+      "fromLabel": "თარიღიდან",
+      "toLabel": "თარიღამდე",
+      "apply": "ფილტრის გამოყენება",
+      "clear": "გასუფთავება"
     }
   },
   "patientStories": {

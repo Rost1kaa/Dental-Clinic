@@ -10,7 +10,6 @@ const navItems = [
   {href: '/', key: 'home'},
   {href: '/about', key: 'about'},
   {href: '/services', key: 'services'},
-  {href: '/team', key: 'team'},
   {href: '/pricing', key: 'pricing'},
   {href: '/contact', key: 'contact'},
 ] as const;

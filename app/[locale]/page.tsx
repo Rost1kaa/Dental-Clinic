@@ -2,7 +2,6 @@ import type {Metadata} from 'next';
 import {FAQAccordion} from '@/components/sections/faq-accordion';
 import {HeroSection} from '@/components/sections/hero-section';
 import {ServicesGrid} from '@/components/sections/services-grid';
-import {DoctorsGrid} from '@/components/sections/doctors-grid';
 import {PatientStoriesMarquee} from '@/components/sections/PatientStoriesMarquee';
 import {LocalBusinessJsonLd} from '@/components/seo/local-business-json-ld';
 import {Link} from '@/i18n/navigation';
@@ -33,7 +32,6 @@ export default async function HomePage({params}: HomePageProps) {
 
       <div className="mt-14 space-y-16">
         <ServicesGrid locale={locale} featuredOnly showViewAll />
-        <DoctorsGrid locale={locale} compact />
         <PatientStoriesMarquee locale={normalizedLocale} />
         <FAQAccordion locale={locale} compact />
 
