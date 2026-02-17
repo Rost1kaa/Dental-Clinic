@@ -136,23 +136,23 @@
   },
   "about": {
     "title": "About CyanSmile Dental Clinic",
-    "intro": "We believe dental care should be clinically precise, transparent, and genuinely comfortable for every patient.",
+    "intro": "We deliver dentistry that is precise, transparent, and calm for every patient and family.",
     "storyTitle": "Our approach",
-    "storyParagraph1": "CyanSmile was founded to bring evidence-based dentistry and patient-centered communication together. Every treatment plan starts with diagnostics and a clear explanation of your options.",
-    "storyParagraph2": "From preventive cleanings to advanced restorations, we prioritize long-term oral health, safety standards, and predictable outcomes.",
+    "storyParagraph1": "CyanSmile was built around one principle: patients should always understand their treatment. Every visit starts with diagnostics, clear explanations, and a plan matched to your goals.",
+    "storyParagraph2": "From preventive checkups to complex restorative care, we focus on long-term oral health, strict safety standards, and results you can trust.",
     "imageAlt": "Bright, clean reception and treatment area inside dental clinic",
     "values": {
       "patientFirst": {
-        "title": "Patient-first communication",
-        "description": "We explain procedures step by step and agree on treatment plans together."
+        "title": "Clear communication",
+        "description": "We explain each step in plain language so you can decide with confidence."
       },
       "sterilization": {
-        "title": "Strict sterilization protocols",
-        "description": "Instrument processing follows documented medical hygiene procedures."
+        "title": "Medical-grade safety",
+        "description": "Sterilization and hygiene protocols are followed consistently for every patient."
       },
       "transparentPricing": {
-        "title": "Transparent pricing",
-        "description": "You receive cost ranges before treatment starts, without hidden fees."
+        "title": "Transparent planning",
+        "description": "You receive realistic timelines and cost expectations before treatment begins."
       }
     }
   },

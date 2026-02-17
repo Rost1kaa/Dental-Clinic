@@ -56,6 +56,10 @@ function formatPrice(price: number, locale: string): string {
   return `${number} ₾`;
 }
 
+function sanitizePhone(value: string): string {
+  return value.replace(/\D/g, '').slice(0, 9);
+}
+
 export function AppointmentForm({locale, services}: AppointmentFormProps) {
   const t = useTranslations('forms');
   const formRef = useRef<HTMLFormElement | null>(null);
@@ -63,6 +67,7 @@ export function AppointmentForm({locale, services}: AppointmentFormProps) {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [status, setStatus] = useState<Status>({type: 'idle', text: ''});
   const [selectedServiceIds, setSelectedServiceIds] = useState<string[]>([]);
+  const [phone, setPhone] = useState('');
   const [isPending, startTransition] = useTransition();
 
   const minDate = new Date().toISOString().split('T')[0];
@@ -124,6 +129,7 @@ export function AppointmentForm({locale, services}: AppointmentFormProps) {
       if (result.ok) {
         formRef.current?.reset();
         setSelectedServiceIds([]);
+        setPhone('');
         setStartedAt(Date.now().toString());
       }
     });
@@ -148,7 +154,7 @@ export function AppointmentForm({locale, services}: AppointmentFormProps) {
       <input type="hidden" name="locale" value={locale} readOnly />
       <input type="hidden" name="serviceIds" value={selectedServiceIdsCsv} readOnly />
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid items-start gap-4 sm:grid-cols-2">
         <label className="space-y-1 text-sm">
           <span className="font-medium text-slate-900">{t('appointment.nameLabel')}</span>
           <input
@@ -183,6 +189,11 @@ export function AppointmentForm({locale, services}: AppointmentFormProps) {
             name="phone"
             type="tel"
             autoComplete="tel"
+            value={phone}
+            onChange={(event) => setPhone(sanitizePhone(event.currentTarget.value))}
+            inputMode="numeric"
+            pattern="[0-9]{9}"
+            maxLength={9}
             className="w-full rounded-xl border border-cyan-200 px-3 py-2 text-slate-900 outline-none transition focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
             aria-invalid={Boolean(fieldErrors.phone)}
           />
@@ -254,7 +265,7 @@ export function AppointmentForm({locale, services}: AppointmentFormProps) {
           />
         </label>
 
-        <aside className="rounded-2xl border border-cyan-100 bg-cyan-50/40 p-4 sm:col-span-2 lg:sticky lg:top-24">
+        <aside className="rounded-2xl border border-cyan-100 bg-cyan-50/40 p-4 sm:col-span-2">
           <h3 className="text-base font-semibold text-slate-900">
             {t('appointment.calculatorTitle')}
           </h3>

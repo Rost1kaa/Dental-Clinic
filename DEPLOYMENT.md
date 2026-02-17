@@ -1,63 +1,43 @@
-# Deployment Guide (Vercel + Supabase Postgres + Cloudinary)
+﻿# Deployment Guide (Vercel)
 
-## 1) Environment Variables (Vercel)
+## 1) Environment Variables
 
 Set these in Vercel Project Settings:
 
 - `NEXT_PUBLIC_SITE_URL`
-- `DATABASE_URL`
-- `DIRECT_URL`
-- `CLOUDINARY_CLOUD_NAME`
-- `CLOUDINARY_API_KEY`
-- `CLOUDINARY_API_SECRET`
 - `FORMSPREE_ENDPOINT`
 - `FORM_RATE_LIMIT_WINDOW_MS`
 - `FORM_RATE_LIMIT_MAX_REQUESTS`
 - `FORM_MIN_SUBMISSION_MS`
-- `ADMIN_USERNAME`
-- `ADMIN_PASSWORD_HASH`
-- `ADMIN_SESSION_SECRET`
 
 Notes:
 
-- `CLOUDINARY_API_SECRET`, `DATABASE_URL`, `DIRECT_URL`, `ADMIN_PASSWORD_HASH`, and `ADMIN_SESSION_SECRET` are server-only.
-- Do not use `NEXT_PUBLIC_` for secrets.
-- `NEXT_PUBLIC_SITE_URL` must include scheme (e.g. `https://your-domain.com`).
-- If `db.<project-ref>.supabase.co:5432` is unreachable, use Supabase pooler URLs:
-  - `DATABASE_URL`: transaction pooler (`:6543` + `pgbouncer=true`)
-  - `DIRECT_URL`: session pooler (`:5432`)
+- `FORMSPREE_ENDPOINT` must be server-only (do not use `NEXT_PUBLIC_`).
+- `NEXT_PUBLIC_SITE_URL` must include scheme (example: `https://your-domain.com`).
 
-## 2) Prisma Migration
-
-Run against production database:
-
-```bash
-npx prisma generate
-npx prisma migrate deploy
-npx prisma db seed
-```
-
-Or run a single command:
-
-```bash
-npm run db:deploy
-```
-
-## 3) Build and Deploy
-
-Vercel auto-detects Next.js.
+## 2) Build Configuration
 
 - Install command: `npm install`
 - Build command: `npm run build`
 - Output: default Next.js output
 
-## 4) Post-deploy Checklist
+## 3) Deploy
+
+Trigger a new deployment from Vercel after updating env vars.
+
+## 4) Post-Deploy Checklist
 
 1. `/` redirects to `/ka`.
-2. `/ka` and `/en` render pages.
-3. Admin login works with the password hashed in `ADMIN_PASSWORD_HASH`.
-4. `/ka/admin` is protected and redirects to `/ka/admin/login` when unauthenticated.
-5. Contact form submits through `/api/contact` and arrives in Formspree.
-6. Admin doctor photo upload stores image in Cloudinary (`cyan-smile/doctors/*`).
-7. Public doctor cards load Cloudinary photos with `next/image`.
-8. `robots.txt` and `sitemap.xml` are accessible.
+2. `/ka` and `/en` both load successfully.
+3. Contact form submits through `/api/contact` and arrives in Formspree.
+4. `robots.txt` and `sitemap.xml` are accessible.
+
+## 5) Troubleshooting 401 on Static Assets
+
+If `/images/...` or other public files return `401` on Vercel:
+
+1. Open `Project Settings` -> `Deployment Protection` (or `Authentication`).
+2. Disable protection for the environment you are testing (Production/Preview), or allow public access.
+3. Redeploy.
+
+This is a Vercel access setting, not a Next.js code issue.

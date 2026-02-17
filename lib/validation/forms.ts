@@ -3,7 +3,15 @@ import {hasValidServiceIdFormat, parseServiceIdsCsv} from '@/lib/booking/service
 
 const localeSchema = z.union([z.literal('ka'), z.literal('en')]);
 
-const phoneRegex = /^[0-9+()\-\s]{7,30}$/;
+const phoneRegex = /^\d{9}$/;
+
+function normalizePhoneInput(value: unknown): unknown {
+  if (typeof value !== 'string') {
+    return value;
+  }
+
+  return value.replace(/\D/g, '').slice(0, 9);
+}
 
 const commonFields = {
   locale: localeSchema,
@@ -12,7 +20,7 @@ const commonFields = {
 };
 
 const nameField = z.string().trim().min(2).max(80);
-const phoneField = z.string().trim().regex(phoneRegex).max(30);
+const phoneField = z.preprocess(normalizePhoneInput, z.string().regex(phoneRegex));
 const emailRequiredField = z.string().trim().email().max(120);
 const emailOptionalField = z
   .string()

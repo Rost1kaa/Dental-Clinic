@@ -6,23 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint",
-    "db:migrate": "prisma migrate deploy",
-    "db:seed": "node prisma/seed.mjs",
-    "db:deploy": "prisma migrate deploy && node prisma/seed.mjs",
-    "db:status": "prisma migrate status",
-    "db:push": "prisma db push",
-    "postinstall": "prisma generate"
+    "lint": "eslint"
   },
   "dependencies": {
-    "@prisma/client": "^6.17.1",
-    "bcryptjs": "^3.0.3",
-    "cloudinary": "^2.9.0",
     "next": "16.1.6",
     "next-intl": "^4.8.3",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "sharp": "^0.34.5",
     "zod": "^4.3.6"
   },
   "devDependencies": {
@@ -32,7 +22,6 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "16.1.6",
-    "prisma": "^6.17.1",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

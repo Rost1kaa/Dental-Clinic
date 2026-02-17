@@ -6,7 +6,6 @@ import {
   calculateBookingTotal,
   getBookingServicesByIds,
 } from '@/lib/data/booking-services';
-import {prisma} from '@/lib/prisma';
 import {applyRateLimit} from '@/lib/security/rate-limit';
 import {isSameOriginServerAction} from '@/lib/security/same-origin';
 import {sanitizeRecord} from '@/lib/security/sanitize';
@@ -84,20 +83,6 @@ async function runSpamChecks(
   }
 
   return null;
-}
-
-function toIsoDateOrNull(value: string | undefined): Date | null {
-  if (!value) {
-    return null;
-  }
-
-  const normalized = `${value}T00:00:00.000Z`;
-  const parsed = new Date(normalized);
-  if (Number.isNaN(parsed.getTime())) {
-    return null;
-  }
-
-  return parsed;
 }
 
 export async function submitAppointmentAction(
@@ -199,23 +184,6 @@ export async function submitAppointmentAction(
 
     if (!formspreeResponse.ok) {
       return {ok: false, code: 'GENERIC_ERROR'};
-    }
-
-    try {
-      await prisma.booking.create({
-        data: {
-          locale: sanitizedPayload.locale,
-          fullName: sanitizedPayload.name,
-          phone: sanitizedPayload.phone,
-          email: sanitizedPayload.email ? sanitizedPayload.email : null,
-          preferredDate: toIsoDateOrNull(parsed.data.preferredDate),
-          notes: sanitizedPayload.notes ? sanitizedPayload.notes : null,
-          totalGel: recalculatedTotalGel,
-          selectedServiceIds,
-        },
-      });
-    } catch {
-      // Formspree delivery is primary, DB persistence is best effort.
     }
 
     return {ok: true, code: 'SUCCESS'};

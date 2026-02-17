@@ -1,6 +1,5 @@
 ﻿import Image from 'next/image';
-import {getPublicDoctors, type PublicDoctorRecord} from '@/lib/data/public-doctors';
-import {buildCloudinaryDoctorUrl} from '@/lib/cloudinary/url';
+import {doctors as localDoctors} from '@/data/doctors';
 import {getTranslations} from 'next-intl/server';
 
 type DoctorsGridProps = {
@@ -18,43 +17,18 @@ type DoctorCard = {
   imageHeight: number;
 };
 
-function toResolvedPhotoUrl(photoUrl: string | null): string {
-  if (!photoUrl) {
-    return '';
-  }
-
-  if (/^https?:\/\//i.test(photoUrl)) {
-    return photoUrl;
-  }
-
-  return buildCloudinaryDoctorUrl(photoUrl, {
-    width: 1000,
-    fit: 'limit',
-  });
-}
-
-function mapDatabaseDoctors(rows: PublicDoctorRecord[], locale: string): DoctorCard[] {
-  return rows
-    .map((doctor: PublicDoctorRecord) => {
-      const isGeorgian = locale === 'ka';
-
-      return {
-        id: doctor.id,
-        name: isGeorgian ? doctor.nameKa : doctor.nameEn,
-        title: isGeorgian ? doctor.titleKa : doctor.titleEn,
-        bio: isGeorgian ? doctor.bioKa ?? '' : doctor.bioEn ?? '',
-        imageSrc: toResolvedPhotoUrl(doctor.photoUrl),
-        imageWidth: 560,
-        imageHeight: 560,
-      };
-    })
-    .filter((doctor) => doctor.name.length > 0 || doctor.title.length > 0);
-}
-
 export async function DoctorsGrid({locale, compact = false}: DoctorsGridProps) {
   const t = await getTranslations({locale, namespace: 'team'});
-  const publicDoctors = await getPublicDoctors();
-  const doctorsToRender = mapDatabaseDoctors(publicDoctors, locale);
+
+  const doctorsToRender: DoctorCard[] = localDoctors.map((doctor) => ({
+    id: doctor.id,
+    name: doctor.name,
+    title: t(`doctors.${doctor.translationKey}.title`),
+    bio: t(`doctors.${doctor.translationKey}.bio`),
+    imageSrc: doctor.photoSrc,
+    imageWidth: doctor.photoWidth ?? 560,
+    imageHeight: doctor.photoHeight ?? 560,
+  }));
 
   const visibleDoctors = doctorsToRender.slice(0, compact ? 3 : doctorsToRender.length);
 

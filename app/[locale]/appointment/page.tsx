@@ -29,7 +29,7 @@ export default async function AppointmentPage({params}: AppointmentPageProps) {
     <div className="space-y-10">
       <PageHero title={t('title')} description={t('intro')} />
 
-      <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+      <div className="grid items-start gap-6 lg:grid-cols-[1.2fr_1fr]">
         <section aria-labelledby="appointment-form-title">
           <h2 id="appointment-form-title" className="mb-4 text-xl font-bold text-slate-900">
             {t('formTitle')}
