@@ -207,7 +207,8 @@ export async function createDoctorAction(formData: FormData): Promise<void> {
     });
 
     await writeAuditLog(username, 'doctor.create', {doctorId: created.id});
-  } catch {
+  } catch (error) {
+    console.error('[admin.actions] Failed to create doctor', error);
     redirect(buildStatusPath(`/${parsed.data.locale}/admin/doctors`, 'saveError'));
   }
 
@@ -262,7 +263,8 @@ export async function updateDoctorAction(formData: FormData): Promise<void> {
     });
 
     await writeAuditLog(username, 'doctor.update', {doctorId: parsed.data.id});
-  } catch {
+  } catch (error) {
+    console.error('[admin.actions] Failed to update doctor', error);
     redirect(buildStatusPath(`/${parsed.data.locale}/admin/doctors`, 'saveError'));
   }
 
@@ -305,7 +307,8 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
     });
 
     await writeAuditLog(username, 'doctor.delete', {doctorId: parsed.data.id});
-  } catch {
+  } catch (error) {
+    console.error('[admin.actions] Failed to delete doctor', error);
     redirect(buildStatusPath(`/${parsed.data.locale}/admin/doctors`, 'saveError'));
   }
 

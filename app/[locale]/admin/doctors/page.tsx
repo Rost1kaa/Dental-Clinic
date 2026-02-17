@@ -74,6 +74,7 @@ export default async function AdminDoctorsPage({
       },
     });
   } catch (caught) {
+    console.error('[admin.doctors] Failed to load doctors', caught);
     error = caught instanceof Error ? caught : new Error('Load failed');
   }
 

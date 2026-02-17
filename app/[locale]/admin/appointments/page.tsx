@@ -118,6 +118,7 @@ export default async function AdminBookingsPage({
       take: 200,
     });
   } catch (caught) {
+    console.error('[admin.appointments] Failed to load bookings', caught);
     error = caught instanceof Error ? caught : new Error('Load failed');
   }
 

@@ -68,7 +68,8 @@ export default async function AdminDashboardPage({params}: AdminDashboardPagePro
         },
       }),
     ]);
-  } catch {
+  } catch (error) {
+    console.error('[admin.dashboard] Failed to load dashboard data', error);
     latestBookings = [];
     latestDoctors = [];
   }
