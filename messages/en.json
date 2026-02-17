@@ -1,0 +1,577 @@
+{
+  "meta": {
+    "home": {
+      "title": "Cyan Smile - Dental Clinic",
+      "description": "Modern bilingual dental clinic in Tbilisi focused on preventive, restorative, and cosmetic care."
+    },
+    "about": {
+      "title": "About CyanSmile Dental Clinic",
+      "description": "Learn how CyanSmile combines medical precision, compassionate communication, and transparent treatment planning."
+    },
+    "services": {
+      "title": "Dental Services",
+      "description": "Explore preventive, restorative, pediatric, cosmetic, and emergency dental services at CyanSmile."
+    },
+    "team": {
+      "title": "Meet Our Dental Team",
+      "description": "Meet the dentists behind CyanSmile's patient-first care and digital treatment workflows."
+    },
+    "pricing": {
+      "title": "Pricing and Treatment Costs",
+      "description": "Transparent dental pricing with realistic ranges and clear duration estimates."
+    },
+    "testimonials": {
+      "title": "Patient Testimonials",
+      "description": "Read real feedback from patients who chose CyanSmile for family and cosmetic dentistry."
+    },
+    "faq": {
+      "title": "Frequently Asked Questions",
+      "description": "Answers to common questions about appointments, treatment comfort, and payment options."
+    },
+    "contact": {
+      "title": "Contact CyanSmile",
+      "description": "Reach CyanSmile Dental Clinic by phone, email, or secure contact form."
+    },
+    "appointment": {
+      "title": "Book a Dental Appointment",
+      "description": "Request an appointment securely online in English or Georgian."
+    },
+    "privacy": {
+      "title": "Privacy Policy",
+      "description": "How CyanSmile Dental Clinic collects, uses, and protects personal information."
+    },
+    "terms": {
+      "title": "Terms and Conditions",
+      "description": "Terms governing appointments, payments, and use of CyanSmile Dental Clinic website."
+    },
+    "login": {
+      "title": "Admin Login",
+      "description": "Secure login for CyanSmile administrators."
+    },
+    "forbidden": {
+      "title": "Access Forbidden",
+      "description": "You do not have permission to access this page."
+    },
+    "admin": {
+      "title": "Admin Dashboard",
+      "description": "Manage appointment requests and doctors."
+    },
+    "adminAppointments": {
+      "title": "Admin Appointments",
+      "description": "Read-only list of appointment requests."
+    },
+    "adminDoctors": {
+      "title": "Admin Doctors",
+      "description": "Create and update doctor profiles."
+    },
+    "title": "Cyan Smile - Dental Clinic",
+    "description": "Modern bilingual dental clinic in Tbilisi focused on preventive, restorative, and cosmetic care."
+  },
+  "seo": {
+    "businessDescription": "Bilingual dental clinic in Tbilisi focused on preventive care, digital diagnostics, and long-term oral health."
+  },
+  "nav": {
+    "home": "Home",
+    "about": "About Clinic",
+    "services": "Services",
+    "team": "Doctors",
+    "pricing": "Pricing",
+    "testimonials": "Testimonials",
+    "faq": "FAQ",
+    "contact": "Contact",
+    "privacy": "Privacy Policy",
+    "terms": "Terms"
+  },
+  "header": {
+    "navigation": "Primary navigation",
+    "language": "Language",
+    "locales": {
+      "en": "EN",
+      "ka": "GE"
+    },
+    "topBar": {
+      "phoneLabel": "Phone",
+      "addressLabel": "Address"
+    },
+    "openMenu": "Open menu",
+    "closeMenu": "Close",
+    "mobileMenuTitle": "Menu"
+  },
+  "common": {
+    "bookAppointment": "Book Appointment",
+    "learnMore": "Learn more",
+    "viewAllServices": "View all services",
+    "backToServices": "Back to all services",
+    "contactUs": "Contact us"
+  },
+  "footer": {
+    "tagline": "Precision dentistry with a calm patient experience, from first checkup to full smile restoration.",
+    "quickLinks": "Quick links",
+    "hoursTitle": "Working hours",
+    "copyright": "? {year} CyanSmile Dental Clinic. All rights reserved."
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Trusted Bilingual Dental Care",
+      "title": "Confident smiles start with clear treatment plans.",
+      "description": "CyanSmile Dental Clinic combines preventive care, digital diagnostics, and minimally invasive treatment in a calm, modern setting.",
+      "primaryCta": "Book an appointment",
+      "secondaryCta": "Explore services",
+      "imageAlt": "Dentist consulting a patient in a modern cyan-themed clinic",
+      "stats": {
+        "patientsLabel": "Patients cared for",
+        "patientsValue": "3,200+",
+        "experienceLabel": "Years of team experience",
+        "experienceValue": "30+",
+        "ratingLabel": "Average patient rating",
+        "ratingValue": "4.9 / 5"
+      }
+    },
+    "cta": {
+      "title": "Ready for a healthier smile?",
+      "description": "Choose your preferred time and we will confirm your appointment quickly by phone or email.",
+      "primary": "Book now",
+      "secondary": "Ask a question"
+    }
+  },
+  "about": {
+    "title": "About CyanSmile Dental Clinic",
+    "intro": "We believe dental care should be clinically precise, transparent, and genuinely comfortable for every patient.",
+    "storyTitle": "Our approach",
+    "storyParagraph1": "CyanSmile was founded to bring evidence-based dentistry and patient-centered communication together. Every treatment plan starts with diagnostics and a clear explanation of your options.",
+    "storyParagraph2": "From preventive cleanings to advanced restorations, we prioritize long-term oral health, safety standards, and predictable outcomes.",
+    "imageAlt": "Bright, clean reception and treatment area inside dental clinic",
+    "values": {
+      "patientFirst": {
+        "title": "Patient-first communication",
+        "description": "We explain procedures step by step and agree on treatment plans together."
+      },
+      "sterilization": {
+        "title": "Strict sterilization protocols",
+        "description": "Instrument processing follows documented medical hygiene procedures."
+      },
+      "transparentPricing": {
+        "title": "Transparent pricing",
+        "description": "You receive cost ranges before treatment starts, without hidden fees."
+      }
+    }
+  },
+  "services": {
+    "pageTitle": "Dental Services",
+    "pageIntro": "Each service is delivered with modern diagnostics, individualized planning, and clear follow-up guidance.",
+    "heading": "Our Services",
+    "intro": "Preventive, restorative, and cosmetic dentistry for children, adults, and seniors.",
+    "priceRangeLabel": "Price range",
+    "serviceDetailLabel": "Service detail",
+    "benefitsTitle": "What this treatment helps with",
+    "detailCtaTitle": "Need this treatment?",
+    "detailCtaDescription": "Request an appointment and our team will recommend the right first step.",
+    "items": {
+      "preventive": {
+        "title": "Preventive Checkup",
+        "description": "Routine exams to detect early issues and keep gums and teeth healthy.",
+        "longDescription": "Comprehensive preventive exams include oral assessment, gum evaluation, and early detection of decay, wear, or bite changes.",
+        "benefits": [
+          "Detects issues before they become painful or expensive",
+          "Supports long-term gum and tooth health",
+          "Builds a personalized prevention plan"
+        ]
+      },
+      "cleaning": {
+        "title": "Professional Cleaning",
+        "description": "Gentle plaque and tartar removal with polishing for fresher breath.",
+        "longDescription": "Professional hygiene sessions remove hardened tartar, reduce gum inflammation, and improve oral freshness using safe modern tools.",
+        "benefits": [
+          "Reduces bleeding and gum irritation",
+          "Helps prevent cavities and periodontal disease",
+          "Leaves teeth cleaner and smoother"
+        ]
+      },
+      "implants": {
+        "title": "Dental Implants",
+        "description": "Long-term replacement for missing teeth with natural function.",
+        "longDescription": "Implant treatment restores missing teeth with stable titanium fixtures and custom restorations designed for function and aesthetics.",
+        "benefits": [
+          "Improves chewing and speech comfort",
+          "Preserves jawbone structure",
+          "Looks and feels close to natural teeth"
+        ]
+      },
+      "rootCanal": {
+        "title": "Root Canal Treatment",
+        "description": "Tooth-saving treatment for infected or severely inflamed pulp.",
+        "longDescription": "Modern root canal procedures clean infected tissue, disinfect canals, and preserve the natural tooth when extraction is avoidable.",
+        "benefits": [
+          "Relieves infection-related pain",
+          "Prevents spread of deeper infection",
+          "Keeps the natural tooth in place"
+        ]
+      },
+      "orthodontics": {
+        "title": "Orthodontics and Clear Aligners",
+        "description": "Bite correction and tooth alignment with discreet options.",
+        "longDescription": "Orthodontic care includes diagnosis of alignment and bite issues, followed by fixed or clear aligner treatment plans.",
+        "benefits": [
+          "Improves smile symmetry",
+          "Supports better cleaning between teeth",
+          "Can reduce bite-related strain"
+        ]
+      },
+      "pediatric": {
+        "title": "Pediatric Dentistry",
+        "description": "Child-friendly dental care focused on prevention and comfort.",
+        "longDescription": "Gentle pediatric visits help children develop healthy dental habits and positive clinical experiences from an early age.",
+        "benefits": [
+          "Early prevention for developing teeth",
+          "Comfort-focused communication for children",
+          "Guidance for parents on daily care"
+        ]
+      },
+      "diagnostics": {
+        "title": "Digital X-ray and 3D Scan",
+        "description": "Low-dose imaging for accurate diagnosis and safer planning.",
+        "longDescription": "Digital imaging provides detailed views for diagnosis, implant planning, and complex treatment decisions with lower radiation exposure.",
+        "benefits": [
+          "Faster and more accurate diagnosis",
+          "Supports precise treatment planning",
+          "Improves safety in complex procedures"
+        ]
+      },
+      "emergency": {
+        "title": "Emergency Dental Care",
+        "description": "Same-day assessment for pain, trauma, and urgent dental issues.",
+        "longDescription": "Emergency visits focus on rapid pain control, infection risk management, and stabilization before definitive treatment.",
+        "benefits": [
+          "Fast response for severe discomfort",
+          "Prevents worsening infection or damage",
+          "Creates a clear follow-up treatment plan"
+        ]
+      }
+    }
+  },
+  "team": {
+    "heading": "Our Doctors",
+    "intro": "Experienced clinicians who combine technical excellence with clear, empathetic communication.",
+    "pageTitle": "Meet the CyanSmile Team",
+    "pageIntro": "Our team is trained in modern treatment protocols and collaborative care planning.",
+    "experience": "{years} years of clinical experience",
+    "highlights": {
+      "multilingual": {
+        "title": "Bilingual communication",
+        "description": "Consultations are available in English and Georgian for treatment clarity."
+      },
+      "digital": {
+        "title": "Digital-first workflows",
+        "description": "Diagnosis and planning use modern imaging and evidence-based protocols."
+      },
+      "supportive": {
+        "title": "Calm and supportive care",
+        "description": "We focus on reducing anxiety with clear explanations and gentle pacing."
+      }
+    },
+    "doctors": {
+      "nino": {
+        "title": "Lead Prosthodontist",
+        "bio": "Specializes in restorative and implant-supported treatments with long-term functional planning."
+      },
+      "giorgi": {
+        "title": "Endodontist",
+        "bio": "Focused on pain management, microscopic root canal therapy, and conservative tooth preservation."
+      },
+      "mariam": {
+        "title": "Pediatric and Preventive Dentist",
+        "bio": "Provides child-friendly preventive care and supports families with practical oral health habits."
+      }
+    }
+  },
+  "pricing": {
+    "title": "Pricing",
+    "intro": "Final treatment cost depends on diagnostics and clinical complexity. These ranges help you plan in advance.",
+    "table": {
+      "service": "Service",
+      "duration": "Estimated duration",
+      "priceRange": "Typical range",
+      "minutes": "{minutes} min"
+    },
+    "cta": {
+      "title": "Need an exact estimate?",
+      "description": "Book a consultation and receive a personalized treatment plan with transparent costs."
+    }
+  },
+  "testimonials": {
+    "heading": "Patient Stories",
+    "intro": "Real feedback from people who trusted us with their dental health.",
+    "pageTitle": "What Patients Say",
+    "pageIntro": "Our patients value precision, transparency, and respectful care.",
+    "ariaLabel": "Testimonial from {name}",
+    "ctaTitle": "Want a similar experience?",
+    "ctaDescription": "Book your visit and our team will guide you through every step.",
+    "items": {
+      "ana": {
+        "quote": "The dentist explained every step before treatment. I felt calm and informed the entire time.",
+        "service": "Preventive care"
+      },
+      "nika": {
+        "quote": "I came with severe pain and got immediate help. The follow-up plan was very clear.",
+        "service": "Emergency care"
+      },
+      "sophia": {
+        "quote": "Professional cleaning was gentle and thorough. My gums improved in just a few weeks.",
+        "service": "Professional cleaning"
+      },
+      "irakli": {
+        "quote": "Implant treatment was organized and transparent from diagnosis to final restoration.",
+        "service": "Implant dentistry"
+      }
+    }
+  },
+  "faq": {
+    "heading": "Frequently Asked Questions",
+    "intro": "Helpful answers about visits, treatment comfort, and planning your care.",
+    "pageTitle": "FAQ",
+    "pageIntro": "If your question is not listed here, contact our team directly.",
+    "stillNeedHelpTitle": "Still need help?",
+    "stillNeedHelpDescription": "Send us a message and we will respond with the right next step.",
+    "items": {
+      "insurance": {
+        "question": "Do you work with insurance?",
+        "answer": "We can provide treatment documentation for reimbursement where applicable. Please check details with your insurer."
+      },
+      "pain": {
+        "question": "Will treatment be painful?",
+        "answer": "Most procedures are done with local anesthesia and comfort-focused protocols. We discuss pain control options before treatment."
+      },
+      "firstVisit": {
+        "question": "What happens at the first visit?",
+        "answer": "Your first appointment usually includes examination, diagnostics, and a clear treatment roadmap with cost ranges."
+      },
+      "children": {
+        "question": "At what age should children start checkups?",
+        "answer": "We recommend an early preventive visit around the first year and regular follow-up based on your child's oral development."
+      },
+      "whitening": {
+        "question": "Is teeth whitening safe?",
+        "answer": "Professional whitening is safe when done under dental supervision after a clinical assessment."
+      },
+      "reschedule": {
+        "question": "Can I reschedule my appointment?",
+        "answer": "Yes. Contact us as early as possible so we can offer an alternative time slot."
+      }
+    }
+  },
+  "contact": {
+    "title": "Contact",
+    "intro": "Reach us for appointments, treatment questions, or urgent concerns.",
+    "formTitle": "Send us a message",
+    "infoTitle": "Clinic information",
+    "addressLabel": "Address",
+    "phoneLabel": "Phone",
+    "emailLabel": "Email",
+    "hoursLabel": "Hours",
+    "hoursWeekdays": "Mon-Fri: 09:00 - 19:00",
+    "hoursSaturday": "Saturday: 10:00 - 16:00",
+    "hoursSunday": "Sunday: Closed",
+    "closed": "Closed",
+    "days": {
+      "monday": "Monday",
+      "tuesday": "Tuesday",
+      "wednesday": "Wednesday",
+      "thursday": "Thursday",
+      "friday": "Friday",
+      "saturday": "Saturday",
+      "sunday": "Sunday"
+    }
+  },
+  "appointmentPage": {
+    "title": "Book Appointment",
+    "intro": "Submit your preferred date and service. We will confirm availability shortly.",
+    "formTitle": "Appointment request form"
+  },
+  "forms": {
+    "common": {
+      "invalidField": "Please check this field.",
+      "validationError": "Please review the form and try again.",
+      "rateLimited": "Too many requests from this network. Please try again later.",
+      "tooFast": "Submission was too fast. Please wait a few seconds and try again.",
+      "genericError": "We could not process your request right now. Please try again.",
+      "submitting": "Submitting..."
+    },
+    "contact": {
+      "nameLabel": "Full name",
+      "emailLabel": "Email address",
+      "phoneLabel": "Phone number",
+      "messageLabel": "Message",
+      "submitLabel": "Send message",
+      "successMessage": "Thank you. Your message was received."
+    },
+    "appointment": {
+      "nameLabel": "Full name",
+      "emailLabel": "Email address",
+      "phoneLabel": "Phone number",
+      "serviceLabel": "Service",
+      "servicePlaceholder": "Select a service",
+      "dateLabel": "Preferred date",
+      "notesLabel": "Additional notes (optional)",
+      "consentLabel": "I confirm that the information provided is accurate and I agree to be contacted by the clinic.",
+      "submitLabel": "Request appointment",
+      "successMessage": "Thank you. Your appointment request was received.",
+      "servicesLabel": "Select services",
+      "servicesHint": "Choose one or more services.",
+      "calculatorTitle": "Price Calculator",
+      "calculatorEmpty": "No services selected yet.",
+      "calculatorTotal": "Total",
+      "priceDisclaimer": "*Final price may change after doctor examination."
+    }
+  },
+  "privacy": {
+    "title": "Privacy Policy",
+    "intro": "This policy explains how CyanSmile Dental Clinic handles personal information submitted through this website.",
+    "sections": {
+      "collection": {
+        "title": "1. Information we collect",
+        "description": "We collect contact details and appointment preferences that you submit through forms, including name, phone, email, and message content."
+      },
+      "usage": {
+        "title": "2. How we use information",
+        "description": "Your information is used to respond to inquiries, confirm appointments, and provide clinical communication related to requested services."
+      },
+      "sharing": {
+        "title": "3. Information sharing",
+        "description": "We do not sell personal data. Data may be shared with authorized service providers only when required to operate clinic communications securely."
+      },
+      "retention": {
+        "title": "4. Data retention",
+        "description": "We retain submitted form data only as long as needed for patient communication and legal compliance."
+      },
+      "rights": {
+        "title": "5. Your rights",
+        "description": "You may request access, correction, or deletion of your personal data, subject to applicable legal obligations."
+      },
+      "contact": {
+        "title": "6. Contact",
+        "description": "For privacy requests, contact CyanSmile Dental Clinic using the phone or email listed on the Contact page."
+      }
+    }
+  },
+  "terms": {
+    "title": "Terms and Conditions",
+    "intro": "These terms govern use of the CyanSmile Dental Clinic website and online appointment request forms.",
+    "sections": {
+      "scope": {
+        "title": "1. Scope",
+        "description": "Website content is provided for informational purposes and does not replace individual medical advice."
+      },
+      "appointments": {
+        "title": "2. Appointment requests",
+        "description": "Submitting a form does not guarantee booking until the clinic confirms availability directly with you."
+      },
+      "payments": {
+        "title": "3. Pricing and payments",
+        "description": "Displayed price ranges are indicative. Final treatment cost depends on diagnostics and individualized treatment plans."
+      },
+      "medicalInformation": {
+        "title": "4. Medical information",
+        "description": "You are responsible for providing accurate health information relevant to your treatment and safety."
+      },
+      "liability": {
+        "title": "5. Liability",
+        "description": "CyanSmile is not responsible for interruptions caused by external technical failures or circumstances beyond reasonable control."
+      },
+      "updates": {
+        "title": "6. Updates",
+        "description": "We may update these terms periodically. Continued use of the website indicates acceptance of the latest version."
+      }
+    }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you requested may have moved or no longer exists.",
+    "goHome": "Return to homepage"
+  },
+  "auth": {
+    "loginTitle": "Admin Sign In",
+    "loginIntro": "Only authorized administrators can access the dashboard.",
+    "emailLabel": "Username",
+    "passwordLabel": "Password",
+    "loginButton": "Sign In",
+    "backHome": "Back to homepage",
+    "forbiddenTitle": "Access denied",
+    "forbiddenDescription": "Your account is not authorized for this area.",
+    "status": {
+      "validation": "Please check your credentials and try again.",
+      "config": "Admin auth is not configured yet.",
+      "invalidCredentials": "Invalid username or password.",
+      "forbidden": "This account is not in the admin allowlist.",
+      "loggedOut": "You have been signed out."
+    },
+    "usernameLabel": "Username"
+  },
+  "admin": {
+    "title": "Admin Panel",
+    "subtitle": "Restricted area for appointment and doctor management.",
+    "logout": "Sign Out",
+    "tabsLabel": "Admin sections",
+    "tabs": {
+      "dashboard": "Dashboard",
+      "appointments": "Appointments",
+      "doctors": "Doctors"
+    },
+    "cards": {
+      "appointmentsTitle": "Appointment requests",
+      "appointmentsDescription": "View incoming booking requests in read-only mode.",
+      "appointmentsCta": "Open appointments",
+      "doctorsTitle": "Doctor profiles",
+      "doctorsDescription": "Add new doctors and update existing profiles.",
+      "doctorsCta": "Manage doctors"
+    },
+    "appointmentsTitle": "Appointment requests",
+    "appointmentsIntro": "Latest submissions from the public booking form.",
+    "appointmentsLoadError": "Could not load appointment data right now.",
+    "appointmentsEmpty": "No appointment requests yet.",
+    "table": {
+      "name": "Name",
+      "phone": "Phone",
+      "email": "Email",
+      "preferredDate": "Preferred date",
+      "message": "Message",
+      "createdAt": "Submitted at"
+    },
+    "doctorCreateTitle": "Add doctor",
+    "doctorCreateIntro": "Create a new public doctor profile.",
+    "doctorCreateButton": "Create doctor",
+    "doctorListTitle": "Existing doctors",
+    "doctorListIntro": "Update doctor information shown on the website.",
+    "doctorUpdateButton": "Update doctor",
+    "doctorLoadError": "Could not load doctors right now.",
+    "doctorEmpty": "No doctors found.",
+    "doctorFields": {
+      "name": "Name",
+      "title": "Title",
+      "bio": "Bio",
+      "specialties": "Specialties",
+      "specialtiesPlaceholder": "Implants, Prosthetics, Whitening",
+      "photoUrl": "Photo URL"
+    },
+    "doctorStatus": {
+      "created": "Doctor created successfully.",
+      "updated": "Doctor updated successfully.",
+      "validation": "Please check the form fields.",
+      "saveError": "Could not save doctor changes.",
+      "deleted": "Doctor deleted successfully."
+    },
+    "doctorPhoto": {
+      "fileLabel": "Doctor photo file",
+      "hint": "Upload a portrait image. It will be resized to optimized WebP variants (256/512/1024).",
+      "uploadButton": "Upload and optimize",
+      "uploading": "Uploading...",
+      "uploadSuccess": "Photo optimized and uploaded successfully.",
+      "previewAlt": "Doctor photo preview"
+    },
+    "doctorDeleteButton": "Delete doctor"
+  },
+  "patientStories": {
+    "heading": "Patient Stories",
+    "intro": "Real feedback from people who trusted us with their dental health.",
+    "ratingLabel": "Rating: {rating} out of 5"
+  }
+}

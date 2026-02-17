@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 760" role="img" aria-labelledby="title desc">
+  <title id="title">Clinic interior illustration</title>
+  <desc id="desc">Stylized cyan dental clinic interior</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f0fdfa"/>
+      <stop offset="100%" stop-color="#ecfeff"/>
+    </linearGradient>
+  </defs>
+  <rect width="1000" height="760" fill="url(#bg)"/>
+  <rect x="70" y="80" width="860" height="600" rx="34" fill="#ffffff" stroke="#a5f3fc" stroke-width="8"/>
+  <rect x="120" y="150" width="300" height="420" rx="24" fill="#f8fafc" stroke="#bae6fd" stroke-width="5"/>
+  <rect x="160" y="196" width="220" height="16" rx="8" fill="#67e8f9"/>
+  <rect x="160" y="230" width="170" height="14" rx="7" fill="#94a3b8"/>
+  <rect x="160" y="282" width="220" height="200" rx="18" fill="#ecfeff" stroke="#67e8f9" stroke-width="4"/>
+  <rect x="480" y="150" width="380" height="320" rx="26" fill="#f8fafc" stroke="#bae6fd" stroke-width="5"/>
+  <circle cx="670" cy="292" r="98" fill="#22d3ee" opacity="0.2"/>
+  <path d="M610 292h120" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+  <path d="M670 232v120" stroke="#0f172a" stroke-width="7" stroke-linecap="round"/>
+  <rect x="480" y="500" width="220" height="120" rx="22" fill="#0891b2"/>
+  <rect x="720" y="500" width="140" height="120" rx="22" fill="#0e7490"/>
+</svg>

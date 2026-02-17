@@ -1,36 +1,79 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CyanSmile Dental Clinic
 
-## Getting Started
+Bilingual dental clinic website built with Next.js App Router (`ka` default, `en` secondary).
 
-First, run the development server:
+## Stack
+
+- Next.js 16 + React 19 + TypeScript (strict)
+- Tailwind CSS
+- next-intl (`/ka`, `/en`)
+- Prisma ORM (`DATABASE_URL`)
+- Supabase as managed PostgreSQL host only
+- Cloudinary for admin-uploaded doctor photos
+- Formspree via server proxy (`/api/contact`)
+- Zod validation + rate limiting + CSRF protection for admin mutations
+
+## Environment
+
+Copy `.env.example` to `.env` and fill all values:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+cp .env.example .env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Required keys:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `NEXT_PUBLIC_SITE_URL`
+- `DATABASE_URL`
+- `CLOUDINARY_CLOUD_NAME`
+- `CLOUDINARY_API_KEY`
+- `CLOUDINARY_API_SECRET`
+- `FORMSPREE_ENDPOINT`
+- `FORM_RATE_LIMIT_WINDOW_MS`
+- `FORM_RATE_LIMIT_MAX_REQUESTS`
+- `FORM_MIN_SUBMISSION_MS`
+- `ADMIN_USERNAME`
+- `ADMIN_PASSWORD_HASH`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Generate admin password hash:
 
-## Learn More
+```bash
+node -e "const bcrypt=require('bcryptjs');bcrypt.hash('YourStrongPassword',12).then(h=>console.log(h));"
+```
 
-To learn more about Next.js, take a look at the following resources:
+Set the output hash into `ADMIN_PASSWORD_HASH`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Database
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Generate Prisma client and apply migrations:
 
-## Deploy on Vercel
+```bash
+npx prisma generate
+npx prisma migrate deploy
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+For local development DB initialization:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx prisma migrate dev
+```
+
+## Run
+
+```bash
+npm install
+npm run dev
+```
+
+Open:
+
+- `http://localhost:3000` -> redirects to `/ka`
+- `http://localhost:3000/ka`
+- `http://localhost:3000/en`
+
+## Build
+
+```bash
+npm run build
+npm run start
+```

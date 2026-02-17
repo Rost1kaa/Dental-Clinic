@@ -1,0 +1,48 @@
+CyanSmile Dental Clinic - პროექტის წარდგენის მოკლე ტექსტი
+=========================================================
+
+1) რა არის ეს პროექტი
+- ორბილინგვური (ქართული/ინგლისური) სტომატოლოგიური ვებსაიტი.
+- default ენა: ქართული (`/ka`), secondary: ინგლისური (`/en`).
+- აგებულია Next.js App Router-ზე და ოპტიმიზებულია SEO/Performance-ზე.
+
+2) გამოყენებული ტექნოლოგიები
+- Next.js 16 + React 19 + TypeScript (strict)
+- Tailwind CSS
+- next-intl (i18n)
+- Prisma ORM
+- Supabase მხოლოდ PostgreSQL ჰოსტად (არ გამოიყენება Supabase Storage და Supabase client query)
+- Cloudinary მხოლოდ admin-upload ფოტოსთვის
+- Zod validation + rate limiting + CSRF
+- Formspree server proxy (`/api/contact`)
+
+3) უსაფრთხოება
+- Admin ავტორიზაცია: `ADMIN_USERNAME` + `ADMIN_PASSWORD_HASH` (bcrypt hash).
+- session cookie: `HttpOnly`, `Secure`, `SameSite=Strict`.
+- Admin POST ოპერაციებზე CSRF დაცვა.
+- Upload/Form API-ებზე rate limiting.
+- Secrets ინახება მხოლოდ server ENV-ში.
+
+4) ფოტოების არქიტექტურა
+- დიზაინის/static სურათები ინახება პროექტში (`public/images/...`).
+- ექიმების ფოტოები იტვირთება მხოლოდ admin panel-იდან Cloudinary-ში (`cyan-smile/doctors/...`).
+- DB-ში ინახება მხოლოდ `photo_public_id` (+ version/size metadata).
+- public მხარეს სურათები რენდერდება `next/image`-ით.
+
+5) Admin შესაძლებლობები
+- Appointment მოთხოვნების ნახვა (read-only).
+- Doctor CRUD: შექმნა / განახლება / წაშლა.
+- Doctor photo upload/replace Cloudinary-ით.
+
+6) SEO
+- Localized metadata KA/EN.
+- sitemap.xml და robots.txt.
+- JSON-LD (Dentist/LocalBusiness, FAQ სადაც საჭიროა).
+- OpenGraph/Twitter metadata.
+
+7) Demo სცენარი
+1. გახსენი `/ka`, შემდეგ გადადი `/en`.
+2. Admin login (`/[locale]/login`).
+3. Doctors page-ზე ატვირთე ექიმის ფოტო.
+4. შეინახე ექიმი და ნახე ცვლილება public `/team` გვერდზე.
+5. Contact form გაგზავნე და გადაამოწმე Formspree inbox.
