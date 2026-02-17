@@ -1,8 +1,8 @@
-import {logoutAdminAction} from '@/actions/admin';
-import {getOrCreateCsrfToken} from '@/lib/auth/csrf';
+import {AdminLogoutButton} from '@/components/admin/admin-logout-button';
 import {Link} from '@/i18n/navigation';
 import {normalizeLocale} from '@/i18n/routing';
-import {requireAdminUser} from '@/lib/auth/require-admin';
+import {ADMIN_SESSION_COOKIE_NAME, verifyAdminToken} from '@/lib/admin-auth';
+import {cookies} from 'next/headers';
 import {getTranslations} from 'next-intl/server';
 
 type AdminLayoutProps = {
@@ -19,8 +19,13 @@ const adminTabs = [
 export default async function AdminLayout({children, params}: AdminLayoutProps) {
   const {locale: localeParam} = await params;
   const locale = normalizeLocale(localeParam);
-  const csrfToken = await getOrCreateCsrfToken();
-  await requireAdminUser(locale);
+  const sessionToken = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value;
+  const isAuthenticated = Boolean(verifyAdminToken(sessionToken));
+
+  if (!isAuthenticated) {
+    return <div className="mx-auto w-full max-w-md">{children}</div>;
+  }
+
   const t = await getTranslations({locale, namespace: 'admin'});
 
   return (
@@ -32,16 +37,7 @@ export default async function AdminLayout({children, params}: AdminLayoutProps) 
             <p className="mt-1 text-sm text-slate-700">{t('subtitle')}</p>
           </div>
 
-          <form action={logoutAdminAction}>
-            <input type="hidden" name="locale" value={locale} readOnly />
-            <input type="hidden" name="csrfToken" value={csrfToken} readOnly />
-            <button
-              type="submit"
-              className="rounded-full border border-cyan-300 px-4 py-2 text-sm font-semibold text-cyan-900 transition hover:bg-cyan-50"
-            >
-              {t('logout')}
-            </button>
-          </form>
+          <AdminLogoutButton />
         </div>
 
         <nav className="mt-5" aria-label={t('tabsLabel')}>

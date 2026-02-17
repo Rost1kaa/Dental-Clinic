@@ -1,8 +1,11 @@
 import type {Metadata} from 'next';
+import {ADMIN_SESSION_COOKIE_NAME, verifyAdminToken} from '@/lib/admin-auth';
 import {Link} from '@/i18n/navigation';
 import {createPageMetadata} from '@/lib/metadata';
 import {normalizeLocale} from '@/i18n/routing';
+import {cookies} from 'next/headers';
 import {getTranslations} from 'next-intl/server';
+import {redirect} from 'next/navigation';
 
 type AdminDashboardPageProps = {
   params: Promise<{locale: string}>;
@@ -16,6 +19,11 @@ export async function generateMetadata({params}: AdminDashboardPageProps): Promi
 export default async function AdminDashboardPage({params}: AdminDashboardPageProps) {
   const {locale: localeParam} = await params;
   const locale = normalizeLocale(localeParam);
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value;
+  const validSession = verifyAdminToken(token);
+  if (!validSession) {
+    redirect(`/${locale}/admin/login`);
+  }
   const t = await getTranslations({locale, namespace: 'admin'});
 
   return (

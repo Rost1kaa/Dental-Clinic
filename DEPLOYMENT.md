@@ -15,10 +15,11 @@ Set these in Vercel Project Settings:
 - `FORM_MIN_SUBMISSION_MS`
 - `ADMIN_USERNAME`
 - `ADMIN_PASSWORD_HASH`
+- `ADMIN_SESSION_SECRET`
 
 Notes:
 
-- `CLOUDINARY_API_SECRET`, `DATABASE_URL`, and `ADMIN_PASSWORD_HASH` are server-only.
+- `CLOUDINARY_API_SECRET`, `DATABASE_URL`, `ADMIN_PASSWORD_HASH`, and `ADMIN_SESSION_SECRET` are server-only.
 - Do not use `NEXT_PUBLIC_` for secrets.
 
 ## 2) Prisma Migration
@@ -42,8 +43,8 @@ Vercel auto-detects Next.js.
 
 1. `/` redirects to `/ka`.
 2. `/ka` and `/en` render pages.
-3. Admin login works with `ADMIN_USERNAME` + hashed password.
-4. `/ka/admin` is protected and redirects to `/ka/login` when unauthenticated.
+3. Admin login works with the password hashed in `ADMIN_PASSWORD_HASH`.
+4. `/ka/admin` is protected and redirects to `/ka/admin/login` when unauthenticated.
 5. Contact form submits through `/api/contact` and arrives in Formspree.
 6. Admin doctor photo upload stores image in Cloudinary (`cyan-smile/doctors/*`).
 7. Public doctor cards load Cloudinary photos with `next/image`.

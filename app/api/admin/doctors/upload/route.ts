@@ -1,8 +1,5 @@
 import {NextRequest, NextResponse} from 'next/server';
-import {getAdminCredentialsOrNull} from '@/lib/auth/config';
-import {ADMIN_SESSION_COOKIE} from '@/lib/auth/constants';
-import {isValidCsrfTokenForRequest} from '@/lib/auth/csrf';
-import {getAdminSessionFromCookieValue} from '@/lib/auth/session';
+import {ADMIN_SESSION_COOKIE_NAME, verifyAdminToken} from '@/lib/admin-auth';
 import {getCloudinaryServerClient, toDoctorAssetPublicId} from '@/lib/cloudinary/server';
 import {buildCloudinaryDoctorUrl} from '@/lib/cloudinary/url';
 import {applyRateLimit} from '@/lib/security/rate-limit';
@@ -26,32 +23,21 @@ function sanitizePathSegment(value: string): string {
   return value.replace(/[^a-zA-Z0-9-_]/g, '').slice(0, 64);
 }
 
-function forbiddenResponse() {
-  return NextResponse.json({ok: false, message: 'Forbidden'}, {status: 403});
-}
-
 function unauthorizedResponse() {
   return NextResponse.json({ok: false, message: 'Unauthorized'}, {status: 401});
 }
 
 function getCurrentAdminUsername(request: NextRequest): string | null {
-  const configuredAdmin = getAdminCredentialsOrNull();
-  if (!configuredAdmin) {
+  const token = request.cookies.get(ADMIN_SESSION_COOKIE_NAME)?.value;
+  if (!verifyAdminToken(token)) {
     return null;
   }
 
-  const session = getAdminSessionFromCookieValue(
-    request.cookies.get(ADMIN_SESSION_COOKIE)?.value
-  );
-  if (!session) {
-    return null;
-  }
-
-  if (session.username.toLowerCase() !== configuredAdmin.username.toLowerCase()) {
-    return null;
-  }
-
-  return session.username;
+  const configuredIdentity =
+    process.env.ADMIN_USERNAME?.trim() ??
+    process.env.ADMIN_EMAIL?.trim() ??
+    'admin';
+  return configuredIdentity;
 }
 
 function methodNotAllowed() {
@@ -95,11 +81,6 @@ export async function POST(request: NextRequest) {
   const adminUsername = getCurrentAdminUsername(request);
   if (!adminUsername) {
     return unauthorizedResponse();
-  }
-
-  const csrfToken = request.headers.get('x-csrf-token');
-  if (!isValidCsrfTokenForRequest(request, csrfToken)) {
-    return forbiddenResponse();
   }
 
   const ip = getClientIpFromRequest(request);

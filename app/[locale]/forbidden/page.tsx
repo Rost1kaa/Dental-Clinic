@@ -23,7 +23,7 @@ export default async function ForbiddenPage({params}: ForbiddenPageProps) {
       <p className="mt-3 text-slate-700">{t('forbiddenDescription')}</p>
       <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
         <Link
-          href="/login"
+          href="/admin/login"
           className="rounded-full bg-cyan-700 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-800"
         >
           {t('loginButton')}

@@ -4,7 +4,6 @@ import {useTranslations} from 'next-intl';
 import {useEffect, useState} from 'react';
 
 type DoctorPhotoUploadProps = {
-  csrfToken: string;
   doctorId?: string;
   initialPhotoPublicId?: string | null;
   initialPhotoVersion?: number | null;
@@ -19,7 +18,6 @@ type UploadStatus =
   | {type: 'error'; message: string};
 
 export function DoctorPhotoUpload({
-  csrfToken,
   doctorId,
   initialPhotoPublicId = null,
   initialPhotoVersion = null,
@@ -72,9 +70,6 @@ export function DoctorPhotoUpload({
 
       const response = await fetch('/api/admin/doctors/upload', {
         method: 'POST',
-        headers: {
-          'x-csrf-token': csrfToken,
-        },
         body,
       });
 

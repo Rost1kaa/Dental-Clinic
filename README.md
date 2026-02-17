@@ -11,7 +11,7 @@ Bilingual dental clinic website built with Next.js App Router (`ka` default, `en
 - Supabase as managed PostgreSQL host only
 - Cloudinary for admin-uploaded doctor photos
 - Formspree via server proxy (`/api/contact`)
-- Zod validation + rate limiting + CSRF protection for admin mutations
+- Zod validation + rate limiting
 
 ## Environment
 
@@ -34,6 +34,7 @@ Required keys:
 - `FORM_MIN_SUBMISSION_MS`
 - `ADMIN_USERNAME`
 - `ADMIN_PASSWORD_HASH`
+- `ADMIN_SESSION_SECRET`
 
 Generate admin password hash:
 

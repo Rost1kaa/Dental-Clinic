@@ -3,15 +3,10 @@ import {hasLocale} from 'next-intl';
 import {NextRequest, NextResponse} from 'next/server';
 import {routing, type Locale} from './i18n/routing';
 import {buildSecurityHeaders, createCspNonce} from './lib/csp';
-import {
-  ADMIN_SESSION_COOKIE,
-  isValidAdminSessionCookieValue,
-} from './lib/auth/session-edge';
 
 const handleI18nRouting = createMiddleware(routing);
 const localeCookieName = 'CYAN_LOCALE';
 const localeCookieMaxAge = 60 * 60 * 24 * 365;
-const adminRoutePattern = /^\/(ka|en)\/admin(?:\/|$)/;
 
 function withNonceRequest(request: NextRequest, nonce: string): NextRequest {
   const requestHeaders = new Headers(request.headers);
@@ -21,20 +16,6 @@ function withNonceRequest(request: NextRequest, nonce: string): NextRequest {
     method: request.method,
     headers: requestHeaders,
   });
-}
-
-function getConfiguredAdminCredentials():
-  | {username: string; passwordHash: string}
-  | null {
-  const username =
-    process.env.ADMIN_USERNAME?.trim() ?? process.env.ADMIN_EMAIL?.trim() ?? '';
-  const passwordHash = process.env.ADMIN_PASSWORD_HASH?.trim() ?? '';
-
-  if (!username || !passwordHash) {
-    return null;
-  }
-
-  return {username, passwordHash};
 }
 
 function getLocaleFromPath(pathname: string): Locale | null {
@@ -126,34 +107,6 @@ export default async function middleware(request: NextRequest) {
 
   const response = handleI18nRouting(requestWithNonce);
   setLocaleCookie(response, locale);
-
-  if (adminRoutePattern.test(requestWithNonce.nextUrl.pathname)) {
-    const configuredAdmin = getConfiguredAdminCredentials();
-    if (!configuredAdmin) {
-      return applySecurityHeaders(
-        redirectWithLocale(requestWithNonce, `/${locale}/forbidden`, locale),
-        nonce
-      );
-    }
-
-    const sessionValid = await isValidAdminSessionCookieValue(
-      requestWithNonce.cookies.get(ADMIN_SESSION_COOKIE)?.value,
-      configuredAdmin.username,
-      configuredAdmin.passwordHash
-    );
-
-    if (!sessionValid) {
-      const nextPath = `${requestWithNonce.nextUrl.pathname}${requestWithNonce.nextUrl.search}`;
-      return applySecurityHeaders(
-        redirectWithLocale(
-          requestWithNonce,
-          `/${locale}/login?next=${encodeURIComponent(nextPath)}`,
-          locale
-        ),
-        nonce
-      );
-    }
-  }
 
   return applySecurityHeaders(response, nonce);
 }

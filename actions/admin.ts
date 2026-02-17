@@ -1,23 +1,17 @@
 'use server';
 
 import {routing, type Locale} from '@/i18n/routing';
-import {getAdminCredentialsOrNull} from '@/lib/auth/config';
-import {isValidCsrfToken} from '@/lib/auth/csrf';
-import {clearAdminSessionCookie, setAdminSessionCookie} from '@/lib/auth/session';
-import {getCloudinaryServerClient} from '@/lib/cloudinary/server';
 import {requireAdminUser} from '@/lib/auth/require-admin';
+import {getCloudinaryServerClient} from '@/lib/cloudinary/server';
 import {prisma} from '@/lib/prisma';
-import {getClientIpFromHeaders} from '@/lib/security/request-ip';
 import {applyRateLimit} from '@/lib/security/rate-limit';
-import {headers} from 'next/headers';
+import {getClientIpFromHeaders} from '@/lib/security/request-ip';
 import {revalidatePath, revalidateTag} from 'next/cache';
+import {headers} from 'next/headers';
 import {redirect} from 'next/navigation';
-import {compare} from 'bcryptjs';
 import type {Prisma} from '@prisma/client';
 import {z} from 'zod';
 
-const LOGIN_WINDOW_MS = 10 * 60 * 1000;
-const LOGIN_MAX_ATTEMPTS = 6;
 const ADMIN_MUTATION_WINDOW_MS = 10 * 60 * 1000;
 const ADMIN_MUTATION_MAX_REQUESTS = 40;
 
@@ -61,17 +55,8 @@ const optionalVersionSchema = z.preprocess(
   z.number().int().positive().max(9999999999).optional()
 );
 
-const loginSchema = z.object({
-  locale: localeSchema,
-  username: z.string().trim().min(2).max(200),
-  password: z.string().min(8).max(120),
-  csrfToken: z.string().trim().min(12),
-  nextPath: z.string().trim().optional().or(z.literal('')),
-});
-
 const doctorSchema = z.object({
   locale: localeSchema,
-  csrfToken: z.string().trim().min(12),
   name: z.string().trim().min(2).max(120),
   title: z.string().trim().min(2).max(120),
   bio: z.string().trim().max(2000).optional().or(z.literal('')),
@@ -96,7 +81,6 @@ const doctorUpdateSchema = doctorSchema.extend({
 
 const doctorDeleteSchema = z.object({
   locale: localeSchema,
-  csrfToken: z.string().trim().min(12),
   id: z.string().uuid(),
 });
 
@@ -112,14 +96,6 @@ function buildStatusPath(pathname: string, status: string): string {
   const url = new URL(pathname, 'http://localhost');
   url.searchParams.set('status', status);
   return `${url.pathname}?${url.searchParams.toString()}`;
-}
-
-function sanitizeNextPath(rawPath: string, locale: Locale): string {
-  if (!rawPath.startsWith(`/${locale}/admin`)) {
-    return `/${locale}/admin`;
-  }
-
-  return rawPath;
 }
 
 function parseSpecialties(value: string): string[] {
@@ -154,17 +130,6 @@ function revalidateAppointmentViews(locale: Locale): void {
   revalidatePath(`/${locale}/admin`);
 }
 
-async function assertCsrfTokenOrRedirect(
-  locale: Locale,
-  csrfToken: string,
-  redirectPath: string
-): Promise<void> {
-  const csrfValid = await isValidCsrfToken(csrfToken);
-  if (!csrfValid) {
-    redirect(buildStatusPath(`/${locale}${redirectPath}`, 'validation'));
-  }
-}
-
 async function assertMutationRateLimitOrRedirect(
   locale: Locale,
   redirectPath: string,
@@ -184,7 +149,11 @@ async function assertMutationRateLimitOrRedirect(
   }
 }
 
-async function writeAuditLog(username: string, action: string, meta: Record<string, unknown>) {
+async function writeAuditLog(
+  username: string,
+  action: string,
+  meta: Record<string, unknown>
+) {
   try {
     const jsonMeta = JSON.parse(JSON.stringify(meta)) as Prisma.InputJsonValue;
 
@@ -200,71 +169,9 @@ async function writeAuditLog(username: string, action: string, meta: Record<stri
   }
 }
 
-export async function loginAdminAction(formData: FormData): Promise<void> {
-  const parsed = loginSchema.safeParse({
-    locale: formData.get('locale'),
-    username: formData.get('username'),
-    password: formData.get('password'),
-    csrfToken: formData.get('csrfToken'),
-    nextPath: formData.get('nextPath'),
-  });
-
-  const locale = getLocaleFromInput(formData.get('locale'));
-
-  if (!parsed.success) {
-    redirect(buildStatusPath(`/${locale}/login`, 'validation'));
-  }
-
-  const configuredAdmin = getAdminCredentialsOrNull();
-  if (!configuredAdmin) {
-    redirect(buildStatusPath(`/${parsed.data.locale}/login`, 'config'));
-  }
-
-  const csrfValid = await isValidCsrfToken(parsed.data.csrfToken);
-  if (!csrfValid) {
-    redirect(buildStatusPath(`/${parsed.data.locale}/login`, 'validation'));
-  }
-
-  const requestHeaders = await headers();
-  const ip = getClientIpFromHeaders(requestHeaders);
-  const loginRate = applyRateLimit({
-    key: `admin-login:${ip}:${parsed.data.username.toLowerCase()}`,
-    limit: LOGIN_MAX_ATTEMPTS,
-    windowMs: LOGIN_WINDOW_MS,
-  });
-
-  if (!loginRate.allowed) {
-    redirect(buildStatusPath(`/${parsed.data.locale}/login`, 'invalidCredentials'));
-  }
-
-  const usernameMatches =
-    parsed.data.username.toLowerCase() === configuredAdmin.username.toLowerCase();
-  const passwordMatches = usernameMatches
-    ? await compare(parsed.data.password, configuredAdmin.passwordHash)
-    : false;
-
-  if (!usernameMatches || !passwordMatches) {
-    redirect(buildStatusPath(`/${parsed.data.locale}/login`, 'invalidCredentials'));
-  }
-
-  await setAdminSessionCookie(configuredAdmin.username);
-  const nextPath = sanitizeNextPath(parsed.data.nextPath ?? '', parsed.data.locale);
-  redirect(nextPath);
-}
-
-export async function logoutAdminAction(formData: FormData): Promise<void> {
-  const locale = getLocaleFromInput(formData.get('locale'));
-  const csrfToken = String(formData.get('csrfToken') ?? '');
-  await assertCsrfTokenOrRedirect(locale, csrfToken, '/admin');
-
-  await clearAdminSessionCookie();
-  redirect(buildStatusPath(`/${locale}/login`, 'loggedOut'));
-}
-
 export async function createDoctorAction(formData: FormData): Promise<void> {
   const parsed = doctorSchema.safeParse({
     locale: formData.get('locale'),
-    csrfToken: formData.get('csrfToken'),
     name: formData.get('name'),
     title: formData.get('title'),
     bio: formData.get('bio'),
@@ -281,7 +188,6 @@ export async function createDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${locale}/admin/doctors`, 'validation'));
   }
 
-  await assertCsrfTokenOrRedirect(parsed.data.locale, parsed.data.csrfToken, '/admin/doctors');
   await assertMutationRateLimitOrRedirect(parsed.data.locale, '/admin/doctors', 'create-doctor');
   const {username} = await requireAdminUser(parsed.data.locale);
 
@@ -315,7 +221,6 @@ export async function updateDoctorAction(formData: FormData): Promise<void> {
   const parsed = doctorUpdateSchema.safeParse({
     id: formData.get('id'),
     locale: formData.get('locale'),
-    csrfToken: formData.get('csrfToken'),
     name: formData.get('name'),
     title: formData.get('title'),
     bio: formData.get('bio'),
@@ -332,7 +237,6 @@ export async function updateDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${locale}/admin/doctors`, 'validation'));
   }
 
-  await assertCsrfTokenOrRedirect(parsed.data.locale, parsed.data.csrfToken, '/admin/doctors');
   await assertMutationRateLimitOrRedirect(parsed.data.locale, '/admin/doctors', 'update-doctor');
   const {username} = await requireAdminUser(parsed.data.locale);
 
@@ -380,7 +284,6 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
   const parsed = doctorDeleteSchema.safeParse({
     id: formData.get('id'),
     locale: formData.get('locale'),
-    csrfToken: formData.get('csrfToken'),
   });
 
   const locale = getLocaleFromInput(formData.get('locale'));
@@ -389,7 +292,6 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${locale}/admin/doctors`, 'validation'));
   }
 
-  await assertCsrfTokenOrRedirect(parsed.data.locale, parsed.data.csrfToken, '/admin/doctors');
   await assertMutationRateLimitOrRedirect(parsed.data.locale, '/admin/doctors', 'delete-doctor');
   const {username} = await requireAdminUser(parsed.data.locale);
 
@@ -422,9 +324,7 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
 
 export async function touchAppointmentsRefreshAction(formData: FormData): Promise<void> {
   const locale = getLocaleFromInput(formData.get('locale'));
-  const csrfToken = String(formData.get('csrfToken') ?? '');
 
-  await assertCsrfTokenOrRedirect(locale, csrfToken, '/admin/appointments');
   await assertMutationRateLimitOrRedirect(locale, '/admin/appointments', 'refresh-appointments');
   await requireAdminUser(locale);
 

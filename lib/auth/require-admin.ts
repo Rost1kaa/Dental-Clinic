@@ -1,26 +1,19 @@
 import type {Locale} from '@/i18n/routing';
-import {getAdminCredentialsOrNull} from '@/lib/auth/config';
-import {getAdminSessionFromCookies} from '@/lib/auth/session';
+import {ADMIN_SESSION_COOKIE_NAME, verifyAdminToken} from '@/lib/admin-auth';
+import {cookies} from 'next/headers';
 import {redirect} from 'next/navigation';
 
-function normalizeIdentity(value: string): string {
-  return value.trim().toLowerCase();
-}
-
 export async function requireAdminUser(locale: Locale): Promise<{username: string}> {
-  const configured = getAdminCredentialsOrNull();
-  if (!configured) {
-    redirect(`/${locale}/forbidden`);
+  const token = (await cookies()).get(ADMIN_SESSION_COOKIE_NAME)?.value;
+  const validSession = verifyAdminToken(token);
+  if (!validSession) {
+    redirect(`/${locale}/admin/login`);
   }
 
-  const session = await getAdminSessionFromCookies();
-  if (!session) {
-    redirect(`/${locale}/login`);
-  }
+  const configuredUsername =
+    process.env.ADMIN_USERNAME?.trim() ??
+    process.env.ADMIN_EMAIL?.trim() ??
+    'admin';
 
-  if (normalizeIdentity(session.username) !== normalizeIdentity(configured.username)) {
-    redirect(`/${locale}/forbidden`);
-  }
-
-  return {username: session.username};
+  return {username: configuredUsername};
 }

@@ -1,7 +1,6 @@
 import type {Metadata} from 'next';
 import {createDoctorAction, deleteDoctorAction, updateDoctorAction} from '@/actions/admin';
 import {DoctorPhotoUpload} from '@/components/admin/doctor-photo-upload';
-import {getOrCreateCsrfToken} from '@/lib/auth/csrf';
 import {createPageMetadata} from '@/lib/metadata';
 import {buildCloudinaryDoctorUrl} from '@/lib/cloudinary/url';
 import {normalizeLocale} from '@/i18n/routing';
@@ -55,7 +54,6 @@ export default async function AdminDoctorsPage({
 }: AdminDoctorsPageProps) {
   const [{locale: localeParam}, resolvedSearchParams] = await Promise.all([params, searchParams]);
   const locale = normalizeLocale(localeParam);
-  const csrfToken = await getOrCreateCsrfToken();
   const t = await getTranslations({locale, namespace: 'admin'});
   await requireAdminUser(locale);
   const status = pickStatus(resolvedSearchParams.status);
@@ -85,7 +83,6 @@ export default async function AdminDoctorsPage({
 
         <form action={createDoctorAction} className="mt-5 grid gap-4 md:grid-cols-2">
           <input type="hidden" name="locale" value={locale} readOnly />
-          <input type="hidden" name="csrfToken" value={csrfToken} readOnly />
 
           <label className="space-y-1 text-sm">
             <span className="font-medium text-slate-900">{t('doctorFields.name')}</span>
@@ -108,7 +105,7 @@ export default async function AdminDoctorsPage({
           </label>
 
           <div className="space-y-1 text-sm md:col-span-2">
-            <DoctorPhotoUpload csrfToken={csrfToken} />
+            <DoctorPhotoUpload />
           </div>
 
           <div className="md:col-span-2">
@@ -133,7 +130,6 @@ export default async function AdminDoctorsPage({
           {doctors.map((doctor) => (
             <form key={doctor.id} action={updateDoctorAction} className="grid gap-4 rounded-2xl border border-cyan-100 p-4 md:grid-cols-2">
               <input type="hidden" name="locale" value={locale} readOnly />
-              <input type="hidden" name="csrfToken" value={csrfToken} readOnly />
               <input type="hidden" name="id" value={doctor.id} readOnly />
 
               <label className="space-y-1 text-sm">
@@ -178,7 +174,6 @@ export default async function AdminDoctorsPage({
               <div className="space-y-1 text-sm md:col-span-2">
                 <DoctorPhotoUpload
                   doctorId={doctor.id}
-                  csrfToken={csrfToken}
                   initialPhotoPublicId={doctor.photoPublicId}
                   initialPhotoVersion={doctor.photoVersion}
                   initialPreviewUrl={
