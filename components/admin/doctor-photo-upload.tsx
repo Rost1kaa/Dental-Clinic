@@ -1,15 +1,12 @@
-'use client';
+﻿'use client';
 
+import {buildCloudinaryDoctorUrl} from '@/lib/cloudinary/url';
 import {useTranslations} from 'next-intl';
 import {useEffect, useState} from 'react';
 
 type DoctorPhotoUploadProps = {
   doctorId?: string;
-  initialPhotoPublicId?: string | null;
-  initialPhotoVersion?: number | null;
-  initialPreviewUrl?: string | null;
-  initialPhotoWidth?: number | null;
-  initialPhotoHeight?: number | null;
+  initialPhotoUrl?: string | null;
 };
 
 type UploadStatus =
@@ -19,19 +16,24 @@ type UploadStatus =
 
 export function DoctorPhotoUpload({
   doctorId,
-  initialPhotoPublicId = null,
-  initialPhotoVersion = null,
-  initialPreviewUrl = null,
-  initialPhotoWidth = null,
-  initialPhotoHeight = null,
+  initialPhotoUrl = null,
 }: DoctorPhotoUploadProps) {
   const t = useTranslations('admin');
   const [file, setFile] = useState<File | null>(null);
-  const [photoPublicId, setPhotoPublicId] = useState<string | null>(initialPhotoPublicId);
-  const [photoVersion, setPhotoVersion] = useState<number | null>(initialPhotoVersion);
-  const [persistedPreviewUrl, setPersistedPreviewUrl] = useState(initialPreviewUrl ?? '');
-  const [photoWidth, setPhotoWidth] = useState<number | null>(initialPhotoWidth);
-  const [photoHeight, setPhotoHeight] = useState<number | null>(initialPhotoHeight);
+  const [photoUrl, setPhotoUrl] = useState<string>(() => {
+    if (!initialPhotoUrl) {
+      return '';
+    }
+
+    if (/^https?:\/\//i.test(initialPhotoUrl)) {
+      return initialPhotoUrl;
+    }
+
+    return buildCloudinaryDoctorUrl(initialPhotoUrl, {
+      width: 1200,
+      fit: 'limit',
+    });
+  });
   const [isUploading, setIsUploading] = useState(false);
   const [status, setStatus] = useState<UploadStatus>({type: 'idle', message: ''});
   const [temporaryPreviewUrl, setTemporaryPreviewUrl] = useState('');
@@ -50,7 +52,7 @@ export function DoctorPhotoUpload({
     };
   }, [file]);
 
-  const previewUrl = temporaryPreviewUrl || persistedPreviewUrl;
+  const previewUrl = temporaryPreviewUrl || photoUrl;
 
   async function handleUpload() {
     if (!file || isUploading) {
@@ -76,11 +78,7 @@ export function DoctorPhotoUpload({
       const payload = (await response.json()) as
         | {
             ok: true;
-            photoPublicId: string;
-            photoVersion: number | null;
             photoUrl: string;
-            width: number;
-            height: number;
           }
         | {ok: false; message?: string};
 
@@ -89,11 +87,7 @@ export function DoctorPhotoUpload({
         return;
       }
 
-      setPhotoPublicId(payload.photoPublicId);
-      setPhotoVersion(payload.photoVersion);
-      setPersistedPreviewUrl(payload.photoUrl);
-      setPhotoWidth(payload.width);
-      setPhotoHeight(payload.height);
+      setPhotoUrl(payload.photoUrl);
       setFile(null);
       setStatus({type: 'success', message: t('doctorPhoto.uploadSuccess')});
     } catch {
@@ -142,14 +136,15 @@ export function DoctorPhotoUpload({
           role="img"
           aria-label={t('doctorPhoto.previewAlt')}
           className="h-32 w-32 rounded-xl border border-cyan-100"
-          style={{backgroundImage: `url(${previewUrl})`, backgroundSize: 'cover', backgroundPosition: 'center'}}
+          style={{
+            backgroundImage: `url(${previewUrl})`,
+            backgroundSize: 'cover',
+            backgroundPosition: 'center',
+          }}
         />
       ) : null}
 
-      <input type="hidden" name="photoPublicId" value={photoPublicId ?? ''} readOnly />
-      <input type="hidden" name="photoVersion" value={photoVersion ?? ''} readOnly />
-      <input type="hidden" name="photoWidth" value={photoWidth ?? ''} readOnly />
-      <input type="hidden" name="photoHeight" value={photoHeight ?? ''} readOnly />
+      <input type="hidden" name="photoUrl" value={photoUrl} readOnly />
     </div>
   );
 }

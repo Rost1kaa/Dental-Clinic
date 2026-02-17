@@ -29,7 +29,7 @@ export default async function ContactPage({params}: ContactPageProps) {
           <h2 id="contact-form-title" className="mb-4 text-xl font-bold text-slate-900">
             {t('formTitle')}
           </h2>
-          <ContactForm />
+          <ContactForm locale={locale === 'en' ? 'en' : 'ka'} />
         </section>
       </div>
     </div>

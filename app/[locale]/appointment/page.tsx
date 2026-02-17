@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {AppointmentForm} from '@/components/forms/appointment-form';
 import {ContactInfoBlock} from '@/components/sections/contact-info-block';
 import {PageHero} from '@/components/ui/page-hero';
+import {getActiveBookingServices} from '@/lib/data/booking-services';
 import {createPageMetadata} from '@/lib/metadata';
 import type {LocalePageParams} from '@/lib/page-types';
 import {getTranslations} from 'next-intl/server';
@@ -19,7 +20,10 @@ export async function generateMetadata({
 
 export default async function AppointmentPage({params}: AppointmentPageProps) {
   const {locale} = await params;
-  const t = await getTranslations({locale, namespace: 'appointmentPage'});
+  const [t, services] = await Promise.all([
+    getTranslations({locale, namespace: 'appointmentPage'}),
+    getActiveBookingServices(),
+  ]);
 
   return (
     <div className="space-y-10">
@@ -30,7 +34,7 @@ export default async function AppointmentPage({params}: AppointmentPageProps) {
           <h2 id="appointment-form-title" className="mb-4 text-xl font-bold text-slate-900">
             {t('formTitle')}
           </h2>
-          <AppointmentForm locale={locale} />
+          <AppointmentForm locale={locale} services={services} />
         </section>
         <ContactInfoBlock locale={locale} />
       </div>

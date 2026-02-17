@@ -1,8 +1,9 @@
 import type {MetadataRoute} from 'next';
 import {services} from '@/data/services';
 import {routing} from '@/i18n/routing';
+import {getSiteUrl} from '@/lib/site-url';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const baseUrl = getSiteUrl();
 
 const staticPaths = [
   '',

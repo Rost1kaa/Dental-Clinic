@@ -20,6 +20,10 @@ type ContactFormValues = {
   company: string;
 };
 
+type ContactFormProps = {
+  locale: 'ka' | 'en';
+};
+
 const initialValues: ContactFormValues = {
   name: '',
   phone: '',
@@ -41,7 +45,7 @@ function extractFieldErrors(error: z.ZodError, invalidFieldMessage: string): Fie
   return nextErrors;
 }
 
-export function ContactForm() {
+export function ContactForm({locale}: ContactFormProps) {
   const t = useTranslations('forms');
   const [values, setValues] = useState<ContactFormValues>(initialValues);
   const [formStartedAt, setFormStartedAt] = useState<number>(() => Date.now());
@@ -55,10 +59,11 @@ export function ContactForm() {
 
   const payload = useMemo(
     () => ({
+      locale,
       ...values,
       formStartedAt,
     }),
-    [values, formStartedAt]
+    [locale, values, formStartedAt]
   );
 
   function handleChange(

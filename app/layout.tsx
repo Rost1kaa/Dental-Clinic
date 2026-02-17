@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {Manrope, Noto_Sans_Georgian} from 'next/font/google';
 import './globals.css';
 import {clinicInfo} from '@/data/clinic';
+import {getSiteUrl} from '@/lib/site-url';
 
 const manrope = Manrope({
   subsets: ['latin'],
@@ -15,7 +16,7 @@ const notoSansGeorgian = Noto_Sans_Georgian({
   display: 'swap',
 });
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),

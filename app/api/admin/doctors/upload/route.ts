@@ -1,9 +1,10 @@
-import {NextRequest, NextResponse} from 'next/server';
+﻿import {NextRequest, NextResponse} from 'next/server';
 import {ADMIN_SESSION_COOKIE_NAME, verifyAdminToken} from '@/lib/admin-auth';
 import {getCloudinaryServerClient, toDoctorAssetPublicId} from '@/lib/cloudinary/server';
 import {buildCloudinaryDoctorUrl} from '@/lib/cloudinary/url';
 import {applyRateLimit} from '@/lib/security/rate-limit';
 import {getClientIpFromRequest} from '@/lib/security/request-ip';
+import {isSameOriginRequest} from '@/lib/security/same-origin';
 import sharp from 'sharp';
 import type {UploadApiResponse} from 'cloudinary';
 import {z} from 'zod';
@@ -78,6 +79,10 @@ export function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ok: false, message: 'Invalid origin'}, {status: 403});
+  }
+
   const adminUsername = getCurrentAdminUsername(request);
   if (!adminUsername) {
     return unauthorizedResponse();
@@ -167,10 +172,7 @@ export async function POST(request: NextRequest) {
   try {
     uploaded = await uploadDoctorPhotoToCloudinary(normalizedBuffer, publicId);
   } catch {
-    return NextResponse.json(
-      {ok: false, message: 'Failed to upload image'},
-      {status: 502}
-    );
+    return NextResponse.json({ok: false, message: 'Failed to upload image'}, {status: 502});
   }
 
   const photoVersion =
@@ -179,7 +181,7 @@ export async function POST(request: NextRequest) {
       : Number(uploaded.version) || null;
 
   const photoUrl = buildCloudinaryDoctorUrl(uploaded.public_id, {
-    width: 960,
+    width: 1200,
     version: photoVersion,
     fit: 'limit',
   });
@@ -187,8 +189,6 @@ export async function POST(request: NextRequest) {
   return NextResponse.json(
     {
       ok: true,
-      photoPublicId: uploaded.public_id,
-      photoVersion,
       photoUrl,
       width: metadata.width,
       height: metadata.height,

@@ -1,13 +1,14 @@
-'use server';
+﻿'use server';
 
 import {headers} from 'next/headers';
+import {parseServiceIdsCsv} from '@/lib/booking/service-ids';
 import {
-  calculateAppointmentTotal,
-  getAppointmentServicesByIds,
-  parseAppointmentServiceIds,
-} from '@/data/appointment-services';
+  calculateBookingTotal,
+  getBookingServicesByIds,
+} from '@/lib/data/booking-services';
 import {prisma} from '@/lib/prisma';
 import {applyRateLimit} from '@/lib/security/rate-limit';
+import {isSameOriginServerAction} from '@/lib/security/same-origin';
 import {sanitizeRecord} from '@/lib/security/sanitize';
 import {
   appointmentSchema,
@@ -58,6 +59,10 @@ async function runSpamChecks(
   website: string,
   startedAt: number
 ): Promise<FormActionResult | null> {
+  if (!(await isSameOriginServerAction())) {
+    return {ok: false, code: 'GENERIC_ERROR'};
+  }
+
   if (website.trim().length > 0) {
     return {ok: false, code: 'GENERIC_ERROR'};
   }
@@ -79,6 +84,20 @@ async function runSpamChecks(
   }
 
   return null;
+}
+
+function toIsoDateOrNull(value: string | undefined): Date | null {
+  if (!value) {
+    return null;
+  }
+
+  const normalized = `${value}T00:00:00.000Z`;
+  const parsed = new Date(normalized);
+  if (Number.isNaN(parsed.getTime())) {
+    return null;
+  }
+
+  return parsed;
 }
 
 export async function submitAppointmentAction(
@@ -107,37 +126,60 @@ export async function submitAppointmentAction(
     }
 
     const sanitizedPayload = sanitizeRecord(parsed.data);
-    const selectedServiceIds = parseAppointmentServiceIds(
-      sanitizedPayload.serviceIds
-    );
-    const selectedServices = getAppointmentServicesByIds(selectedServiceIds);
-    const recalculatedTotalGel = calculateAppointmentTotal(selectedServiceIds);
-
-    if (selectedServices.length === 0) {
+    const selectedServiceIds = parseServiceIdsCsv(sanitizedPayload.serviceIds);
+    if (selectedServiceIds.length === 0) {
       return {ok: false, code: 'VALIDATION'};
     }
+
+    const selectedServices = await getBookingServicesByIds(
+      sanitizedPayload.serviceIds
+    );
+
+    if (selectedServices.length !== selectedServiceIds.length) {
+      return {ok: false, code: 'VALIDATION'};
+    }
+
+    const recalculatedTotalGel = calculateBookingTotal(selectedServices);
 
     const formspreeEndpoint = process.env.FORMSPREE_ENDPOINT?.trim() ?? '';
     if (!formspreeEndpoint) {
       return {ok: false, code: 'GENERIC_ERROR'};
     }
 
+    const localeLabel = sanitizedPayload.locale === 'ka' ? 'KA' : 'EN';
+    const formattedServices = selectedServices
+      .map((service) => {
+        const title =
+          sanitizedPayload.locale === 'ka' ? service.titleKa : service.titleEn;
+        return `• ${title} — ${service.priceGel}₾`;
+      })
+      .join('\n');
+
+    const formattedMessage = [
+      `New Appointment Request — Cyan Smile (${localeLabel})`,
+      `Name: ${sanitizedPayload.name}`,
+      `Phone: ${sanitizedPayload.phone}`,
+      `Email: ${sanitizedPayload.email || '-'}`,
+      `Preferred date: ${parsed.data.preferredDate || '-'}`,
+      '',
+      'Selected services:',
+      formattedServices || '-',
+      '',
+      `Total: ${recalculatedTotalGel}₾`,
+      '',
+      `Notes: ${sanitizedPayload.notes || '-'}`,
+    ].join('\n');
+
     const formspreePayload = {
-      formType: 'appointment_request',
+      subject: `New Appointment Request — Cyan Smile (${localeLabel})`,
       locale: sanitizedPayload.locale,
       fullName: sanitizedPayload.name,
       phone: sanitizedPayload.phone,
       email: sanitizedPayload.email || '',
       preferredDate: parsed.data.preferredDate || '',
       selectedServiceIds: selectedServiceIds.join(','),
-      selectedServices: selectedServices.map((service) => ({
-        id: service.id,
-        title_ka: service.title_ka,
-        title_en: service.title_en,
-        price_gel: service.price_gel,
-      })),
       total_gel: recalculatedTotalGel,
-      notes: sanitizedPayload.notes || '',
+      message: formattedMessage,
     };
 
     let formspreeResponse: Response;
@@ -159,29 +201,21 @@ export async function submitAppointmentAction(
       return {ok: false, code: 'GENERIC_ERROR'};
     }
 
-    const messageParts = [
-      sanitizedPayload.notes?.trim() ?? '',
-      `services:${selectedServiceIds.join(',')}`,
-      `total_gel:${recalculatedTotalGel}`,
-    ].filter((value) => value.length > 0);
-
-    const preferredDate = parsed.data.preferredDate
-      ? new Date(parsed.data.preferredDate).toISOString()
-      : null;
-
     try {
-      await prisma.appointment.create({
+      await prisma.booking.create({
         data: {
+          locale: sanitizedPayload.locale,
           fullName: sanitizedPayload.name,
           phone: sanitizedPayload.phone,
           email: sanitizedPayload.email ? sanitizedPayload.email : null,
-          service: selectedServiceIds.join(','),
-          date: preferredDate ? new Date(preferredDate) : null,
-          message: messageParts.length > 0 ? messageParts.join('\n') : null,
+          preferredDate: toIsoDateOrNull(parsed.data.preferredDate),
+          notes: sanitizedPayload.notes ? sanitizedPayload.notes : null,
+          totalGel: recalculatedTotalGel,
+          selectedServiceIds,
         },
       });
     } catch {
-      // Optional persistence path: Formspree delivery remains primary.
+      // Formspree delivery is primary, DB persistence is best effort.
     }
 
     return {ok: true, code: 'SUCCESS'};

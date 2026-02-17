@@ -8,32 +8,45 @@ datasource db {
 }
 
 model Doctor {
-  id           String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name         String
-  title        String
-  bio          String?
-  specialties  String[] @default([])
-  photoPublicId String? @map("photo_public_id")
-  photoVersion Int?     @map("photo_version")
-  photoWidth   Int?     @map("photo_width")
-  photoHeight  Int?     @map("photo_height")
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  nameKa    String   @map("name_ka")
+  nameEn    String   @map("name_en")
+  titleKa   String   @map("title_ka")
+  titleEn   String   @map("title_en")
+  bioKa     String?  @map("bio_ka")
+  bioEn     String?  @map("bio_en")
+  photoUrl  String?  @map("photo_url")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("doctors")
 }
 
-model Appointment {
-  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  fullName  String   @map("full_name")
-  phone     String
-  email     String?
-  service   String?
-  date      DateTime? @map("preferred_date") @db.Timestamptz(6)
-  message   String?
+model Service {
+  id        String   @id @db.Text
+  titleKa   String   @map("title_ka")
+  titleEn   String   @map("title_en")
+  priceGel  Int      @map("price_gel")
+  isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  @@map("appointments")
+  @@map("services")
+}
+
+model Booking {
+  id                 String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  locale             String    @db.VarChar(2)
+  fullName           String    @map("full_name")
+  phone              String
+  email              String?
+  preferredDate      DateTime? @map("preferred_date") @db.Date
+  notes              String?
+  totalGel           Int       @map("total_gel")
+  selectedServiceIds String[]  @default([]) @map("selected_service_ids")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("bookings")
 }
 
 model AdminAuditLog {

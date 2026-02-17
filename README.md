@@ -51,12 +51,14 @@ Generate Prisma client and apply migrations:
 ```bash
 npx prisma generate
 npx prisma migrate deploy
+npx prisma db seed
 ```
 
 For local development DB initialization:
 
 ```bash
 npx prisma migrate dev
+npx prisma db seed
 ```
 
 ## Run

@@ -1,9 +1,10 @@
 import type {Metadata} from 'next';
 import {clinicInfo} from '@/data/clinic';
 import {normalizeLocale} from '@/i18n/routing';
+import {getSiteUrl} from '@/lib/site-url';
 import {getTranslations} from 'next-intl/server';
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+const baseUrl = getSiteUrl();
 
 function absoluteUrl(path: string): string {
   return new URL(path, baseUrl).toString();

@@ -1,8 +1,5 @@
 import {z} from 'zod';
-import {
-  areValidAppointmentServiceIds,
-  parseAppointmentServiceIds,
-} from '@/data/appointment-services';
+import {hasValidServiceIdFormat, parseServiceIdsCsv} from '@/lib/booking/service-ids';
 
 const localeSchema = z.union([z.literal('ka'), z.literal('en')]);
 
@@ -43,8 +40,8 @@ export const appointmentSchema = z.object({
     .trim()
     .min(1)
     .refine((value) => {
-      const ids = parseAppointmentServiceIds(value);
-      return areValidAppointmentServiceIds(ids);
+      const ids = parseServiceIdsCsv(value);
+      return hasValidServiceIdFormat(ids);
     }, {message: 'Invalid services'}),
   preferredDate: z
     .string()

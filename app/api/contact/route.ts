@@ -1,4 +1,5 @@
 import {NextRequest, NextResponse} from 'next/server';
+import {isSameOriginRequest} from '@/lib/security/same-origin';
 import {contactProxySchema} from '@/lib/validation/contact';
 
 type RateLimitEntry = {
@@ -89,6 +90,10 @@ export function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  if (!isSameOriginRequest(request)) {
+    return NextResponse.json({ok: false, message: 'Invalid origin'}, {status: 403});
+  }
+
   let rawBody: unknown;
 
   try {
@@ -137,7 +142,17 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const {name, email, phone, message} = parsed.data;
+  const {name, email, phone, message, locale} = parsed.data;
+  const localeLabel = locale === 'ka' ? 'KA' : 'EN';
+  const formattedMessage = [
+    `New contact request from Cyan Smile (${localeLabel})`,
+    `Name: ${name}`,
+    `Phone: ${phone || '-'}`,
+    `Email: ${email}`,
+    '',
+    'Message:',
+    message,
+  ].join('\n');
 
   let formspreeResponse: Response;
   try {
@@ -148,10 +163,12 @@ export async function POST(request: NextRequest) {
         Accept: 'application/json',
       },
       body: JSON.stringify({
+        subject: `New Contact Request — Cyan Smile (${localeLabel})`,
         name,
         email,
-        phone: phone || undefined,
-        message,
+        phone: phone || '',
+        locale,
+        message: formattedMessage,
       }),
       cache: 'no-store',
     });

@@ -1,4 +1,4 @@
-'use server';
+﻿'use server';
 
 import {routing, type Locale} from '@/i18n/routing';
 import {requireAdminUser} from '@/lib/auth/require-admin';
@@ -6,7 +6,8 @@ import {getCloudinaryServerClient} from '@/lib/cloudinary/server';
 import {prisma} from '@/lib/prisma';
 import {applyRateLimit} from '@/lib/security/rate-limit';
 import {getClientIpFromHeaders} from '@/lib/security/request-ip';
-import {revalidatePath, revalidateTag} from 'next/cache';
+import {isSameOriginServerAction} from '@/lib/security/same-origin';
+import {revalidatePath} from 'next/cache';
 import {headers} from 'next/headers';
 import {redirect} from 'next/navigation';
 import type {Prisma} from '@prisma/client';
@@ -16,63 +17,28 @@ const ADMIN_MUTATION_WINDOW_MS = 10 * 60 * 1000;
 const ADMIN_MUTATION_MAX_REQUESTS = 40;
 
 const localeSchema = z.union([z.literal('ka'), z.literal('en')]);
-const optionalDimensionSchema = z.preprocess(
-  (value) => {
-    if (value === null || value === undefined || value === '') {
-      return undefined;
-    }
-
-    if (typeof value === 'number') {
-      return value;
-    }
-
-    if (typeof value === 'string') {
-      const parsed = Number(value);
-      return Number.isNaN(parsed) ? undefined : parsed;
-    }
-
-    return undefined;
-  },
-  z.number().int().positive().max(6000).optional()
-);
-const optionalVersionSchema = z.preprocess(
-  (value) => {
-    if (value === null || value === undefined || value === '') {
-      return undefined;
-    }
-
-    if (typeof value === 'number') {
-      return value;
-    }
-
-    if (typeof value === 'string') {
-      const parsed = Number(value);
-      return Number.isNaN(parsed) ? undefined : parsed;
-    }
-
-    return undefined;
-  },
-  z.number().int().positive().max(9999999999).optional()
-);
 
 const doctorSchema = z.object({
   locale: localeSchema,
-  name: z.string().trim().min(2).max(120),
-  title: z.string().trim().min(2).max(120),
-  bio: z.string().trim().max(2000).optional().or(z.literal('')),
-  specialties: z.string().trim().max(1200).optional().or(z.literal('')),
-  photoPublicId: z
+  nameKa: z.string().trim().min(2).max(120),
+  nameEn: z.string().trim().min(2).max(120),
+  titleKa: z.string().trim().min(2).max(160),
+  titleEn: z.string().trim().min(2).max(160),
+  bioKa: z.string().trim().max(2200).optional().or(z.literal('')),
+  bioEn: z.string().trim().max(2200).optional().or(z.literal('')),
+  photoUrl: z
     .string()
     .trim()
-    .max(240)
+    .max(2000)
     .optional()
     .or(z.literal(''))
-    .refine((value) => !value || /^[a-zA-Z0-9/_-]+$/.test(value), {
-      message: 'Invalid photo public id',
-    }),
-  photoVersion: optionalVersionSchema,
-  photoWidth: optionalDimensionSchema,
-  photoHeight: optionalDimensionSchema,
+    .refine((value) => {
+      if (!value) {
+        return true;
+      }
+
+      return /^https?:\/\//i.test(value) || /^[a-zA-Z0-9/_-]+$/.test(value);
+    }, 'Invalid photo URL'),
 });
 
 const doctorUpdateSchema = doctorSchema.extend({
@@ -98,31 +64,12 @@ function buildStatusPath(pathname: string, status: string): string {
   return `${url.pathname}?${url.searchParams.toString()}`;
 }
 
-function parseSpecialties(value: string): string[] {
-  return value
-    .split(',')
-    .map((entry) => entry.trim())
-    .filter((entry) => entry.length > 0)
-    .slice(0, 12);
-}
-
-async function deleteCloudinaryAssetIfExists(publicId: string): Promise<void> {
-  try {
-    const cloudinary = getCloudinaryServerClient();
-    await cloudinary.uploader.destroy(publicId, {
-      resource_type: 'image',
-      invalidate: true,
-    });
-  } catch {
-    // Ignore cleanup errors to avoid blocking admin updates.
-  }
-}
-
 function revalidateDoctorViews(locale: Locale): void {
   revalidatePath(`/${locale}/admin/doctors`);
-  revalidatePath(`/${locale}/team`);
-  revalidatePath(`/${locale}`);
-  revalidateTag('public-doctors', 'max');
+  revalidatePath('/ka/team');
+  revalidatePath('/en/team');
+  revalidatePath('/ka');
+  revalidatePath('/en');
 }
 
 function revalidateAppointmentViews(locale: Locale): void {
@@ -149,6 +96,13 @@ async function assertMutationRateLimitOrRedirect(
   }
 }
 
+async function assertSameOriginOrRedirect(locale: Locale, redirectPath: string): Promise<void> {
+  const valid = await isSameOriginServerAction();
+  if (!valid) {
+    redirect(buildStatusPath(`/${locale}${redirectPath}`, 'saveError'));
+  }
+}
+
 async function writeAuditLog(
   username: string,
   action: string,
@@ -169,17 +123,64 @@ async function writeAuditLog(
   }
 }
 
+function extractCloudinaryPublicId(photoUrl: string | null): string | null {
+  if (!photoUrl) {
+    return null;
+  }
+
+  if (/^[a-zA-Z0-9/_-]+$/.test(photoUrl)) {
+    return photoUrl;
+  }
+
+  try {
+    const url = new URL(photoUrl);
+    if (!url.hostname.includes('res.cloudinary.com')) {
+      return null;
+    }
+
+    const marker = '/image/upload/';
+    const markerIndex = url.pathname.indexOf(marker);
+    if (markerIndex < 0) {
+      return null;
+    }
+
+    let value = decodeURIComponent(url.pathname.slice(markerIndex + marker.length));
+    value = value.replace(/^v\d+\//, '');
+    value = value.replace(/\.[a-zA-Z0-9]+$/, '');
+
+    return value || null;
+  } catch {
+    return null;
+  }
+}
+
+async function deleteCloudinaryAssetIfExists(photoUrl: string | null): Promise<void> {
+  const publicId = extractCloudinaryPublicId(photoUrl);
+  if (!publicId) {
+    return;
+  }
+
+  try {
+    const cloudinary = getCloudinaryServerClient();
+    await cloudinary.uploader.destroy(publicId, {
+      resource_type: 'image',
+      invalidate: true,
+    });
+  } catch {
+    // Ignore cleanup errors to avoid blocking admin updates.
+  }
+}
+
 export async function createDoctorAction(formData: FormData): Promise<void> {
   const parsed = doctorSchema.safeParse({
     locale: formData.get('locale'),
-    name: formData.get('name'),
-    title: formData.get('title'),
-    bio: formData.get('bio'),
-    specialties: formData.get('specialties'),
-    photoPublicId: formData.get('photoPublicId'),
-    photoVersion: formData.get('photoVersion'),
-    photoWidth: formData.get('photoWidth'),
-    photoHeight: formData.get('photoHeight'),
+    nameKa: formData.get('nameKa'),
+    nameEn: formData.get('nameEn'),
+    titleKa: formData.get('titleKa'),
+    titleEn: formData.get('titleEn'),
+    bioKa: formData.get('bioKa'),
+    bioEn: formData.get('bioEn'),
+    photoUrl: formData.get('photoUrl'),
   });
 
   const locale = getLocaleFromInput(formData.get('locale'));
@@ -188,23 +189,20 @@ export async function createDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${locale}/admin/doctors`, 'validation'));
   }
 
+  await assertSameOriginOrRedirect(parsed.data.locale, '/admin/doctors');
   await assertMutationRateLimitOrRedirect(parsed.data.locale, '/admin/doctors', 'create-doctor');
   const {username} = await requireAdminUser(parsed.data.locale);
-
-  const photoPublicId = parsed.data.photoPublicId || null;
-  const photoVersion = parsed.data.photoVersion ?? null;
 
   try {
     const created = await prisma.doctor.create({
       data: {
-        name: parsed.data.name,
-        title: parsed.data.title,
-        bio: parsed.data.bio || null,
-        specialties: parseSpecialties(parsed.data.specialties ?? ''),
-        photoPublicId,
-        photoVersion,
-        photoWidth: parsed.data.photoWidth ?? null,
-        photoHeight: parsed.data.photoHeight ?? null,
+        nameKa: parsed.data.nameKa,
+        nameEn: parsed.data.nameEn,
+        titleKa: parsed.data.titleKa,
+        titleEn: parsed.data.titleEn,
+        bioKa: parsed.data.bioKa || null,
+        bioEn: parsed.data.bioEn || null,
+        photoUrl: parsed.data.photoUrl || null,
       },
     });
 
@@ -221,14 +219,13 @@ export async function updateDoctorAction(formData: FormData): Promise<void> {
   const parsed = doctorUpdateSchema.safeParse({
     id: formData.get('id'),
     locale: formData.get('locale'),
-    name: formData.get('name'),
-    title: formData.get('title'),
-    bio: formData.get('bio'),
-    specialties: formData.get('specialties'),
-    photoPublicId: formData.get('photoPublicId'),
-    photoVersion: formData.get('photoVersion'),
-    photoWidth: formData.get('photoWidth'),
-    photoHeight: formData.get('photoHeight'),
+    nameKa: formData.get('nameKa'),
+    nameEn: formData.get('nameEn'),
+    titleKa: formData.get('titleKa'),
+    titleEn: formData.get('titleEn'),
+    bioKa: formData.get('bioKa'),
+    bioEn: formData.get('bioEn'),
+    photoUrl: formData.get('photoUrl'),
   });
 
   const locale = getLocaleFromInput(formData.get('locale'));
@@ -237,33 +234,30 @@ export async function updateDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${locale}/admin/doctors`, 'validation'));
   }
 
+  await assertSameOriginOrRedirect(parsed.data.locale, '/admin/doctors');
   await assertMutationRateLimitOrRedirect(parsed.data.locale, '/admin/doctors', 'update-doctor');
   const {username} = await requireAdminUser(parsed.data.locale);
 
-  const photoPublicId = parsed.data.photoPublicId || null;
-  const photoVersion = parsed.data.photoVersion ?? null;
-
-  let previousPublicId: string | null = null;
+  let previousPhotoUrl: string | null = null;
 
   try {
     const existing = await prisma.doctor.findUnique({
       where: {id: parsed.data.id},
-      select: {photoPublicId: true},
+      select: {photoUrl: true},
     });
 
-    previousPublicId = existing?.photoPublicId ?? null;
+    previousPhotoUrl = existing?.photoUrl ?? null;
 
     await prisma.doctor.update({
       where: {id: parsed.data.id},
       data: {
-        name: parsed.data.name,
-        title: parsed.data.title,
-        bio: parsed.data.bio || null,
-        specialties: parseSpecialties(parsed.data.specialties ?? ''),
-        photoPublicId,
-        photoVersion,
-        photoWidth: parsed.data.photoWidth ?? null,
-        photoHeight: parsed.data.photoHeight ?? null,
+        nameKa: parsed.data.nameKa,
+        nameEn: parsed.data.nameEn,
+        titleKa: parsed.data.titleKa,
+        titleEn: parsed.data.titleEn,
+        bioKa: parsed.data.bioKa || null,
+        bioEn: parsed.data.bioEn || null,
+        photoUrl: parsed.data.photoUrl || null,
       },
     });
 
@@ -272,8 +266,8 @@ export async function updateDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${parsed.data.locale}/admin/doctors`, 'saveError'));
   }
 
-  if (previousPublicId && photoPublicId && previousPublicId !== photoPublicId) {
-    await deleteCloudinaryAssetIfExists(previousPublicId);
+  if (previousPhotoUrl && previousPhotoUrl !== (parsed.data.photoUrl || null)) {
+    await deleteCloudinaryAssetIfExists(previousPhotoUrl);
   }
 
   revalidateDoctorViews(parsed.data.locale);
@@ -292,18 +286,19 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${locale}/admin/doctors`, 'validation'));
   }
 
+  await assertSameOriginOrRedirect(parsed.data.locale, '/admin/doctors');
   await assertMutationRateLimitOrRedirect(parsed.data.locale, '/admin/doctors', 'delete-doctor');
   const {username} = await requireAdminUser(parsed.data.locale);
 
-  let publicId: string | null = null;
+  let photoUrl: string | null = null;
 
   try {
     const existing = await prisma.doctor.findUnique({
       where: {id: parsed.data.id},
-      select: {photoPublicId: true},
+      select: {photoUrl: true},
     });
 
-    publicId = existing?.photoPublicId ?? null;
+    photoUrl = existing?.photoUrl ?? null;
 
     await prisma.doctor.delete({
       where: {id: parsed.data.id},
@@ -314,8 +309,8 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
     redirect(buildStatusPath(`/${parsed.data.locale}/admin/doctors`, 'saveError'));
   }
 
-  if (publicId) {
-    await deleteCloudinaryAssetIfExists(publicId);
+  if (photoUrl) {
+    await deleteCloudinaryAssetIfExists(photoUrl);
   }
 
   revalidateDoctorViews(parsed.data.locale);
@@ -325,6 +320,7 @@ export async function deleteDoctorAction(formData: FormData): Promise<void> {
 export async function touchAppointmentsRefreshAction(formData: FormData): Promise<void> {
   const locale = getLocaleFromInput(formData.get('locale'));
 
+  await assertSameOriginOrRedirect(locale, '/admin/appointments');
   await assertMutationRateLimitOrRedirect(locale, '/admin/appointments', 'refresh-appointments');
   await requireAdminUser(locale);
 

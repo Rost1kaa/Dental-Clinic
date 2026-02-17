@@ -1,14 +1,15 @@
-'use client';
+﻿'use client';
 
 import {submitAppointmentAction, type FormActionResult} from '@/actions/forms';
-import {appointmentServices} from '@/data/appointment-services';
 import {appointmentSchema, formDataToObject} from '@/lib/validation/forms';
+import type {BookingService} from '@/lib/types/booking-service';
 import {useTranslations} from 'next-intl';
 import {useMemo, useRef, useState, useTransition} from 'react';
 import {z} from 'zod';
 
 type AppointmentFormProps = {
   locale: string;
+  services: BookingService[];
 };
 
 type Status =
@@ -55,7 +56,7 @@ function formatPrice(price: number, locale: string): string {
   return `${number} ₾`;
 }
 
-export function AppointmentForm({locale}: AppointmentFormProps) {
+export function AppointmentForm({locale, services}: AppointmentFormProps) {
   const t = useTranslations('forms');
   const formRef = useRef<HTMLFormElement | null>(null);
   const [startedAt, setStartedAt] = useState(() => Date.now().toString());
@@ -67,13 +68,12 @@ export function AppointmentForm({locale}: AppointmentFormProps) {
   const minDate = new Date().toISOString().split('T')[0];
 
   const selectedServices = useMemo(
-    () =>
-      appointmentServices.filter((service) => selectedServiceIds.includes(service.id)),
-    [selectedServiceIds]
+    () => services.filter((service) => selectedServiceIds.includes(service.id)),
+    [services, selectedServiceIds]
   );
 
   const totalPriceGel = useMemo(
-    () => selectedServices.reduce((sum, service) => sum + service.price_gel, 0),
+    () => selectedServices.reduce((sum, service) => sum + service.priceGel, 0),
     [selectedServices]
   );
 
@@ -212,10 +212,9 @@ export function AppointmentForm({locale}: AppointmentFormProps) {
           <p className="text-xs text-slate-600">{t('appointment.servicesHint')}</p>
 
           <div className="grid gap-2 sm:grid-cols-2">
-            {appointmentServices.map((service) => {
+            {services.map((service) => {
               const checked = selectedServiceIds.includes(service.id);
-              const label =
-                locale === 'ka' ? service.title_ka : service.title_en;
+              const label = locale === 'ka' ? service.titleKa : service.titleEn;
 
               return (
                 <label
@@ -234,7 +233,7 @@ export function AppointmentForm({locale}: AppointmentFormProps) {
                     <span className="text-slate-800">{label}</span>
                   </span>
                   <span className="whitespace-nowrap text-xs font-semibold text-cyan-900">
-                    {formatPrice(service.price_gel, locale)}
+                    {formatPrice(service.priceGel, locale)}
                   </span>
                 </label>
               );
@@ -269,10 +268,10 @@ export function AppointmentForm({locale}: AppointmentFormProps) {
               {selectedServices.map((service) => (
                 <li key={service.id} className="flex items-center justify-between gap-2">
                   <span className="text-slate-700">
-                    {locale === 'ka' ? service.title_ka : service.title_en}
+                    {locale === 'ka' ? service.titleKa : service.titleEn}
                   </span>
                   <span className="font-semibold text-cyan-900">
-                    {formatPrice(service.price_gel, locale)}
+                    {formatPrice(service.priceGel, locale)}
                   </span>
                 </li>
               ))}

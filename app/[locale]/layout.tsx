@@ -2,6 +2,7 @@ import type {Metadata} from 'next';
 import {SiteFooter} from '@/components/layout/site-footer';
 import {SiteHeader} from '@/components/layout/site-header';
 import {routing} from '@/i18n/routing';
+import {getSiteUrl} from '@/lib/site-url';
 import {hasLocale, NextIntlClientProvider} from 'next-intl';
 import {getMessages, getTranslations, setRequestLocale} from 'next-intl/server';
 import {notFound} from 'next/navigation';
@@ -25,7 +26,7 @@ export async function generateMetadata({
     ? incomingLocale
     : routing.defaultLocale;
   const t = await getTranslations({locale, namespace: 'meta'});
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000';
+  const siteUrl = getSiteUrl();
   const localizedRoot = `/${locale}`;
 
   return {

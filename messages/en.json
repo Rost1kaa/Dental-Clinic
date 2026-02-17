@@ -252,6 +252,7 @@
   "team": {
     "heading": "Our Doctors",
     "intro": "Experienced clinicians who combine technical excellence with clear, empathetic communication.",
+    "empty": "No doctors are published yet. Please check back soon.",
     "pageTitle": "Meet the CyanSmile Team",
     "pageIntro": "Our team is trained in modern treatment protocols and collaborative care planning.",
     "experience": "{years} years of clinical experience",
@@ -534,22 +535,25 @@
       "email": "Email",
       "preferredDate": "Preferred date",
       "message": "Message",
-      "createdAt": "Submitted at"
+      "createdAt": "Submitted at",
+      "services": "Services",
+      "total": "Total"
     },
     "doctorCreateTitle": "Add doctor",
-    "doctorCreateIntro": "Create a new public doctor profile.",
+    "doctorCreateIntro": "Create a new public doctor profile in both Georgian and English.",
     "doctorCreateButton": "Create doctor",
     "doctorListTitle": "Existing doctors",
-    "doctorListIntro": "Update doctor information shown on the website.",
+    "doctorListIntro": "Update doctor profiles shown on the website in both languages.",
     "doctorUpdateButton": "Update doctor",
     "doctorLoadError": "Could not load doctors right now.",
     "doctorEmpty": "No doctors found.",
     "doctorFields": {
-      "name": "Name",
-      "title": "Title",
-      "bio": "Bio",
-      "specialties": "Specialties",
-      "specialtiesPlaceholder": "Implants, Prosthetics, Whitening",
+      "nameKa": "Name (KA)",
+      "nameEn": "Name (EN)",
+      "titleKa": "Title (KA)",
+      "titleEn": "Title (EN)",
+      "bioKa": "Bio (KA)",
+      "bioEn": "Bio (EN)",
       "photoUrl": "Photo URL"
     },
     "doctorStatus": {
@@ -567,7 +571,15 @@
       "uploadSuccess": "Photo optimized and uploaded successfully.",
       "previewAlt": "Doctor photo preview"
     },
-    "doctorDeleteButton": "Delete doctor"
+    "doctorDeleteButton": "Delete doctor",
+    "filters": {
+      "searchLabel": "Search (name/phone)",
+      "searchPlaceholder": "e.g. Nino or +995...",
+      "fromLabel": "From date",
+      "toLabel": "To date",
+      "apply": "Apply filters",
+      "clear": "Clear"
+    }
   },
   "patientStories": {
     "heading": "Patient Stories",

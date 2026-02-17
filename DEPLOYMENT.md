@@ -21,6 +21,7 @@ Notes:
 
 - `CLOUDINARY_API_SECRET`, `DATABASE_URL`, `ADMIN_PASSWORD_HASH`, and `ADMIN_SESSION_SECRET` are server-only.
 - Do not use `NEXT_PUBLIC_` for secrets.
+- `NEXT_PUBLIC_SITE_URL` must include scheme (e.g. `https://your-domain.com`).
 
 ## 2) Prisma Migration
 
@@ -29,6 +30,7 @@ Run against production database:
 ```bash
 npx prisma generate
 npx prisma migrate deploy
+npx prisma db seed
 ```
 
 ## 3) Build and Deploy

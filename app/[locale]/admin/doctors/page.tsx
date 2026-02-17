@@ -1,8 +1,7 @@
-import type {Metadata} from 'next';
+﻿import type {Metadata} from 'next';
 import {createDoctorAction, deleteDoctorAction, updateDoctorAction} from '@/actions/admin';
 import {DoctorPhotoUpload} from '@/components/admin/doctor-photo-upload';
 import {createPageMetadata} from '@/lib/metadata';
-import {buildCloudinaryDoctorUrl} from '@/lib/cloudinary/url';
 import {normalizeLocale} from '@/i18n/routing';
 import {requireAdminUser} from '@/lib/auth/require-admin';
 import {prisma} from '@/lib/prisma';
@@ -17,14 +16,13 @@ type AdminDoctorsPageProps = {
 
 type AdminDoctorRow = {
   id: string;
-  name: string;
-  title: string;
-  bio: string | null;
-  specialties: string[];
-  photoPublicId: string | null;
-  photoVersion: number | null;
-  photoWidth: number | null;
-  photoHeight: number | null;
+  nameKa: string;
+  nameEn: string;
+  titleKa: string;
+  titleEn: string;
+  bioKa: string | null;
+  bioEn: string | null;
+  photoUrl: string | null;
 };
 
 const knownStatuses = ['created', 'updated', 'deleted', 'validation', 'saveError'] as const;
@@ -64,6 +62,16 @@ export default async function AdminDoctorsPage({
   try {
     doctors = await prisma.doctor.findMany({
       orderBy: {updatedAt: 'desc'},
+      select: {
+        id: true,
+        nameKa: true,
+        nameEn: true,
+        titleKa: true,
+        titleEn: true,
+        bioKa: true,
+        bioEn: true,
+        photoUrl: true,
+      },
     });
   } catch (caught) {
     error = caught instanceof Error ? caught : new Error('Load failed');
@@ -85,23 +93,33 @@ export default async function AdminDoctorsPage({
           <input type="hidden" name="locale" value={locale} readOnly />
 
           <label className="space-y-1 text-sm">
-            <span className="font-medium text-slate-900">{t('doctorFields.name')}</span>
-            <input name="name" required className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
+            <span className="font-medium text-slate-900">{t('doctorFields.nameKa')}</span>
+            <input name="nameKa" required className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
           </label>
 
           <label className="space-y-1 text-sm">
-            <span className="font-medium text-slate-900">{t('doctorFields.title')}</span>
-            <input name="title" required className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
+            <span className="font-medium text-slate-900">{t('doctorFields.nameEn')}</span>
+            <input name="nameEn" required className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
+          </label>
+
+          <label className="space-y-1 text-sm">
+            <span className="font-medium text-slate-900">{t('doctorFields.titleKa')}</span>
+            <input name="titleKa" required className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
+          </label>
+
+          <label className="space-y-1 text-sm">
+            <span className="font-medium text-slate-900">{t('doctorFields.titleEn')}</span>
+            <input name="titleEn" required className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
           </label>
 
           <label className="space-y-1 text-sm md:col-span-2">
-            <span className="font-medium text-slate-900">{t('doctorFields.bio')}</span>
-            <textarea name="bio" rows={3} className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
+            <span className="font-medium text-slate-900">{t('doctorFields.bioKa')}</span>
+            <textarea name="bioKa" rows={3} className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
           </label>
 
-          <label className="space-y-1 text-sm">
-            <span className="font-medium text-slate-900">{t('doctorFields.specialties')}</span>
-            <input name="specialties" placeholder={t('doctorFields.specialtiesPlaceholder')} className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
+          <label className="space-y-1 text-sm md:col-span-2">
+            <span className="font-medium text-slate-900">{t('doctorFields.bioEn')}</span>
+            <textarea name="bioEn" rows={3} className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100" />
           </label>
 
           <div className="space-y-1 text-sm md:col-span-2">
@@ -133,60 +151,67 @@ export default async function AdminDoctorsPage({
               <input type="hidden" name="id" value={doctor.id} readOnly />
 
               <label className="space-y-1 text-sm">
-                <span className="font-medium text-slate-900">{t('doctorFields.name')}</span>
+                <span className="font-medium text-slate-900">{t('doctorFields.nameKa')}</span>
                 <input
-                  name="name"
-                  defaultValue={doctor.name}
+                  name="nameKa"
+                  defaultValue={doctor.nameKa}
                   required
                   className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
                 />
               </label>
 
               <label className="space-y-1 text-sm">
-                <span className="font-medium text-slate-900">{t('doctorFields.title')}</span>
+                <span className="font-medium text-slate-900">{t('doctorFields.nameEn')}</span>
                 <input
-                  name="title"
-                  defaultValue={doctor.title}
+                  name="nameEn"
+                  defaultValue={doctor.nameEn}
+                  required
+                  className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                />
+              </label>
+
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-slate-900">{t('doctorFields.titleKa')}</span>
+                <input
+                  name="titleKa"
+                  defaultValue={doctor.titleKa}
+                  required
+                  className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
+                />
+              </label>
+
+              <label className="space-y-1 text-sm">
+                <span className="font-medium text-slate-900">{t('doctorFields.titleEn')}</span>
+                <input
+                  name="titleEn"
+                  defaultValue={doctor.titleEn}
                   required
                   className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
                 />
               </label>
 
               <label className="space-y-1 text-sm md:col-span-2">
-                <span className="font-medium text-slate-900">{t('doctorFields.bio')}</span>
+                <span className="font-medium text-slate-900">{t('doctorFields.bioKa')}</span>
                 <textarea
-                  name="bio"
+                  name="bioKa"
                   rows={3}
-                  defaultValue={doctor.bio ?? ''}
+                  defaultValue={doctor.bioKa ?? ''}
                   className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
                 />
               </label>
 
-              <label className="space-y-1 text-sm">
-                <span className="font-medium text-slate-900">{t('doctorFields.specialties')}</span>
-                <input
-                  name="specialties"
-                  defaultValue={(doctor.specialties ?? []).join(', ')}
+              <label className="space-y-1 text-sm md:col-span-2">
+                <span className="font-medium text-slate-900">{t('doctorFields.bioEn')}</span>
+                <textarea
+                  name="bioEn"
+                  rows={3}
+                  defaultValue={doctor.bioEn ?? ''}
                   className="w-full rounded-xl border border-cyan-200 px-3 py-2 outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-100"
                 />
               </label>
 
               <div className="space-y-1 text-sm md:col-span-2">
-                <DoctorPhotoUpload
-                  doctorId={doctor.id}
-                  initialPhotoPublicId={doctor.photoPublicId}
-                  initialPhotoVersion={doctor.photoVersion}
-                  initialPreviewUrl={
-                    doctor.photoPublicId
-                      ? buildCloudinaryDoctorUrl(doctor.photoPublicId, {
-                          width: 320,
-                          version: doctor.photoVersion ?? null,
-                        })
-                      : null
-                  }
-                  initialPhotoWidth={doctor.photoWidth}
-                  initialPhotoHeight={doctor.photoHeight}
-                />
+                <DoctorPhotoUpload doctorId={doctor.id} initialPhotoUrl={doctor.photoUrl} />
               </div>
 
               <div className="md:col-span-2 flex flex-wrap gap-2">

@@ -1,4 +1,5 @@
 import {clinicHours, clinicInfo} from '@/data/clinic';
+import {getSiteUrl} from '@/lib/site-url';
 import {headers} from 'next/headers';
 import {getTranslations} from 'next-intl/server';
 
@@ -38,7 +39,7 @@ export async function LocalBusinessJsonLd({locale}: LocalBusinessJsonLdProps) {
     areaServed: 'Tbilisi',
     availableLanguage: ['English', 'Georgian'],
     openingHoursSpecification,
-    url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+    url: getSiteUrl(),
   };
 
   return (

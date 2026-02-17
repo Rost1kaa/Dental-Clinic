@@ -82,7 +82,7 @@ function buildLocalePathname(pathname: string, search: string): string {
   return `${localizedPath}${search}`;
 }
 
-export default async function middleware(request: NextRequest) {
+export default async function proxy(request: NextRequest) {
   const nonce = createCspNonce();
   const requestWithNonce = withNonceRequest(request, nonce);
 

@@ -252,6 +252,7 @@
   "team": {
     "heading": "ჩვენი ექიმები",
     "intro": "გამოცდილი სპეციალისტები, რომლებიც აერთიანებენ ტექნიკურ სიზუსტეს და ნათელ, ემპათიურ კომუნიკაციას.",
+    "empty": "ექიმები ჯერ არ არის დამატებული. გთხოვთ, მოგვიანებით გადაამოწმოთ.",
     "pageTitle": "გაიცანით CyanSmile-ის გუნდი",
     "pageIntro": "ჩვენი გუნდი მუშაობს თანამედროვე კლინიკური პროტოკოლებით და თანამშრომლობაზე დაფუძნებული მკურნალობის გეგმებით.",
     "experience": "კლინიკური გამოცდილება: {years} წელი",
@@ -491,7 +492,7 @@
   "auth": {
     "loginTitle": "ადმინისტრატორის შესვლა",
     "loginIntro": "პანელზე წვდომა აქვთ მხოლოდ ავტორიზებულ ადმინისტრატორებს.",
-    "emailLabel": "???????????? ??????",
+    "emailLabel": "Email",
     "passwordLabel": "პაროლი",
     "loginButton": "შესვლა",
     "backHome": "მთავარ გვერდზე დაბრუნება",
@@ -500,11 +501,11 @@
     "status": {
       "validation": "გთხოვთ, გადაამოწმოთ მონაცემები და სცადოთ თავიდან.",
       "config": "ადმინისტრატორის ავტორიზაცია ჯერ არ არის კონფიგურირებული.",
-      "invalidCredentials": "???????? ???????????? ?????? ?? ??????.",
+      "invalidCredentials": "Invalid username or password.",
       "forbidden": "ეს ანგარიში არ არის ადმინისტრატორის allowlist-ში.",
       "loggedOut": "თქვენ წარმატებით გამოხვედით."
     },
-    "usernameLabel": "???????????? ??????"
+    "usernameLabel": "Username"
   },
   "admin": {
     "title": "ადმინისტრატორის პანელი",
@@ -534,30 +535,33 @@
       "email": "ელფოსტა",
       "preferredDate": "სასურველი თარიღი",
       "message": "შეტყობინება",
-      "createdAt": "გამოგზავნის დრო"
+      "createdAt": "გამოგზავნის დრო",
+      "services": "Services",
+      "total": "Total"
     },
     "doctorCreateTitle": "ექიმის დამატება",
-    "doctorCreateIntro": "შექმენით ახალი საჯარო ექიმის პროფილი.",
+    "doctorCreateIntro": "Create a new public doctor profile in both Georgian and English.",
     "doctorCreateButton": "ექიმის შექმნა",
     "doctorListTitle": "არსებული ექიმები",
-    "doctorListIntro": "განაახლეთ საიტზე გამოსაჩენი ექიმების ინფორმაცია.",
+    "doctorListIntro": "Update doctor profiles shown on the website in both languages.",
     "doctorUpdateButton": "განახლება",
     "doctorLoadError": "ექიმების ჩატვირთვა ამ მომენტში ვერ მოხერხდა.",
     "doctorEmpty": "ექიმები ვერ მოიძებნა.",
     "doctorFields": {
-      "name": "სახელი",
-      "title": "პოზიცია",
-      "bio": "ბიოგრაფია",
-      "specialties": "სპეციალიზაციები",
-      "specialtiesPlaceholder": "იმპლანტაცია, პროთეზირება, გათეთრება",
-      "photoUrl": "ფოტოს URL"
+      "nameKa": "Name (KA)",
+      "nameEn": "Name (EN)",
+      "titleKa": "Title (KA)",
+      "titleEn": "Title (EN)",
+      "bioKa": "Bio (KA)",
+      "bioEn": "Bio (EN)",
+      "photoUrl": "Photo URL"
     },
     "doctorStatus": {
       "created": "ექიმი წარმატებით შეიქმნა.",
       "updated": "ექიმის მონაცემები წარმატებით განახლდა.",
       "validation": "გთხოვთ, ფორმის ველები გადაამოწმოთ.",
       "saveError": "ცვლილებების შენახვა ვერ მოხერხდა.",
-      "deleted": "????? ?????????? ???????."
+      "deleted": "Doctor profile deleted successfully."
     },
     "doctorPhoto": {
       "fileLabel": "ექიმის ფოტოს ფაილი",
@@ -567,7 +571,15 @@
       "uploadSuccess": "ფოტო წარმატებით დამუშავდა და აიტვირთა.",
       "previewAlt": "ექიმის ფოტოს პრევიუ"
     },
-    "doctorDeleteButton": "?????? ?????"
+    "doctorDeleteButton": "Delete doctor",
+    "filters": {
+      "searchLabel": "Search (name/phone)",
+      "searchPlaceholder": "e.g. Nino or +995...",
+      "fromLabel": "From date",
+      "toLabel": "To date",
+      "apply": "Apply filters",
+      "clear": "Clear"
+    }
   },
   "patientStories": {
     "heading": "პაციენტების ისტორიები",
